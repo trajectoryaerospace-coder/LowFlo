@@ -28,13 +28,10 @@
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
     
     <style>
-        /* Strictly mobile portrait experience & smooth scrolling */
         body {
             -webkit-tap-highlight-color: transparent;
             user-select: none;
         }
-        
-        /* Custom scrollbar hiding for clean app look */
         .no-scrollbar::-webkit-scrollbar {
             display: none;
         }
@@ -42,8 +39,6 @@
             -ms-overflow-style: none;
             scrollbar-width: none;
         }
-
-        /* Subtle pulse animation for Today's indicator */
         @keyframes softPulse {
             0%, 100% { transform: scale(1); opacity: 1; }
             50% { transform: scale(1.15); opacity: 0.85; }
@@ -51,8 +46,6 @@
         .today-dot {
             animation: softPulse 2.5s infinite ease-in-out;
         }
-
-        /* Prominent heartbeat glow pulse for Day 26+ (after Day 25) */
         @keyframes ctaHeartbeatPulse {
             0%, 100% {
                 transform: scale(1);
@@ -65,15 +58,6 @@
         }
         .animate-cta-pulse {
             animation: ctaHeartbeatPulse 1.6s infinite ease-in-out;
-        }
-
-        /* Pulsing GPS User Location Beacon on Leaflet Map */
-        @keyframes gpsBeaconPing {
-            0% { transform: scale(0.8); opacity: 0.9; }
-            75%, 100% { transform: scale(2.4); opacity: 0; }
-        }
-        .gps-beacon-ring {
-            animation: gpsBeaconPing 2s cubic-bezier(0, 0, 0.2, 1) infinite;
         }
         .leaflet-container {
             font-family: 'Inter', sans-serif !important;
@@ -96,7 +80,6 @@
         <header class="px-5 pt-6 pb-3 bg-white/80 dark:bg-slate-900/85 backdrop-blur-md sticky top-0 z-20 border-b border-slate-100 dark:border-slate-800 transition-colors duration-300">
             <div class="flex items-center justify-between">
                 <div class="flex items-center gap-2.5">
-                    <!-- Custom LowFlo Droplet SVG Logo -->
                     <div class="w-9 h-9 rounded-2xl bg-gradient-to-tr from-rose-500 to-pink-400 flex items-center justify-center shadow-sm shadow-rose-200 dark:shadow-none">
                         <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="currentColor">
                             <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
@@ -108,7 +91,6 @@
                     </div>
                 </div>
 
-                <!-- Header Actions (Live Exact Time, Dark/Light Toggle, Reset) -->
                 <div class="flex items-center gap-1.5">
                     <div class="px-2.5 py-1 rounded-full bg-rose-50 dark:bg-rose-950/60 border border-rose-100 dark:border-rose-900/50 flex items-center gap-1.5">
                         <span class="w-1.5 h-1.5 rounded-full bg-rose-500 animate-ping"></span>
@@ -164,7 +146,6 @@
                                     of 28-day cycle
                                 </span>
                             </div>
-                            <!-- Exact Period Start Timestamp & Live Elapsed Ticker -->
                             <div class="mt-1 space-y-0.5">
                                 <p id="exact-start-timestamp" class="text-[11px] font-semibold text-slate-600 dark:text-slate-300">
                                     Started: Nov 30, 2026 at 7:30:00 PM
@@ -175,14 +156,12 @@
                             </div>
                         </div>
 
-                        <!-- Phase Pill Badge -->
                         <div id="phase-badge" class="px-3 py-1.5 rounded-2xl text-xs font-bold flex items-center gap-1.5 shadow-xs shrink-0">
                             <span id="phase-dot" class="w-2 h-2 rounded-full"></span>
                             <span id="phase-name">Menstrual</span>
                         </div>
                     </div>
 
-                    <!-- Phase Description -->
                     <p id="phase-description" class="text-xs text-slate-600 dark:text-slate-300 mt-2.5 leading-relaxed">
                         Your body is shedding its uterine lining. Rest, stay hydrated, and take it easy.
                     </p>
@@ -200,7 +179,6 @@
                             <div class="h-full bg-amber-400" style="width: 10.7%" title="Ovulation (Days 14-16)"></div>
                             <div class="h-full bg-violet-400 rounded-r-full" style="width: 42.9%" title="Luteal (Days 17-28)"></div>
                         </div>
-                        <!-- Pointer Indicator -->
                         <div class="relative w-full h-3 mt-0.5">
                             <div id="cycle-progress-marker" class="absolute top-0 -translate-x-1/2 transition-all duration-300 flex flex-col items-center" style="left: 2%;">
                                 <div class="w-0 h-0 border-l-[5px] border-l-transparent border-r-[5px] border-r-transparent border-b-[6px] border-b-slate-800 dark:border-b-white"></div>
@@ -210,11 +188,131 @@
                 </div>
             </section>
 
-            <!-- 1.5. Daily Symptoms & Leaking Log (Linked to Active Cycle) -->
+            <!-- 2. Live Interactive Calendar Card (With View Mode Toggle for Bar Graph) -->
+            <section class="bg-white dark:bg-slate-800/80 rounded-3xl p-4 shadow-sm border border-slate-100 dark:border-slate-800">
+                <div class="flex items-center justify-between mb-2">
+                    <span id="calendar-mode-title" class="font-display font-bold text-xs uppercase tracking-wider text-slate-400">Monthly Calendar View</span>
+                    <button type="button" onclick="toggleCalendarGraphView()" class="px-2.5 py-1 rounded-xl bg-rose-50 dark:bg-rose-950/60 hover:bg-rose-100 text-rose-600 dark:text-rose-300 font-bold text-[11px] transition flex items-center gap-1.5">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+                        </svg>
+                        <span id="btn-graph-toggle-text">Show Year Bar Graph</span>
+                    </button>
+                </div>
+
+                <!-- Calendar Mode Container -->
+                <div id="calendar-mode-container">
+                    <!-- Compact Slim Day Adjuster Strip -->
+                    <div class="flex items-center justify-between bg-slate-50 dark:bg-slate-900/60 border border-slate-200/70 dark:border-slate-700/60 rounded-xl px-1.5 py-1 mb-2">
+                        <button type="button" onclick="stepSelectedDay(-1)" aria-label="Previous Day" class="flex items-center gap-0.5 px-2 py-1 rounded-lg bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 active:scale-95 text-slate-700 dark:text-slate-200 font-bold text-[11px] shadow-2xs border border-slate-200/60 dark:border-slate-700 transition">
+                            <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+                            </svg>
+                            <span>-1d</span>
+                        </button>
+
+                        <button type="button" onclick="jumpToToday()" class="flex items-center gap-1.5 px-2 py-0.5 rounded-lg hover:bg-white/80 dark:hover:bg-slate-800 active:scale-95 transition">
+                            <span class="text-[10px] font-medium text-slate-400">Selected:</span>
+                            <span id="selected-date-label" class="text-[11px] font-bold text-slate-800 dark:text-slate-200">
+                                Today
+                            </span>
+                            <span id="today-pill" class="px-1.5 py-0.5 rounded text-[9px] font-extrabold bg-rose-500 text-white tracking-wide leading-none">
+                                TODAY
+                            </span>
+                        </button>
+
+                        <button type="button" onclick="stepSelectedDay(1)" aria-label="Next Day" class="flex items-center gap-0.5 px-2 py-1 rounded-lg bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 active:scale-95 text-slate-700 dark:text-slate-200 font-bold text-[11px] shadow-2xs border border-slate-200/60 dark:border-slate-700 transition">
+                            <span>+1d</span>
+                            <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+                            </svg>
+                        </button>
+                    </div>
+
+                    <!-- Month Navigation Header -->
+                    <div class="flex items-center justify-between mb-3 px-1">
+                        <button type="button" onclick="changeMonth(-1)" aria-label="Previous Month" class="w-8 h-8 rounded-xl bg-slate-50 dark:bg-slate-900/60 hover:bg-slate-100 dark:hover:bg-slate-700 active:scale-95 flex items-center justify-center text-slate-600 dark:text-slate-300 transition">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+                            </svg>
+                        </button>
+
+                        <div class="text-center">
+                            <h3 id="calendar-month-year" class="font-display font-bold text-sm text-slate-900 dark:text-white">
+                                December 2026
+                            </h3>
+                        </div>
+
+                        <button type="button" onclick="changeMonth(1)" aria-label="Next Month" class="w-8 h-8 rounded-xl bg-slate-50 dark:bg-slate-900/60 hover:bg-slate-100 dark:hover:bg-slate-700 active:scale-95 flex items-center justify-center text-slate-600 dark:text-slate-300 transition">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+                            </svg>
+                        </button>
+                    </div>
+
+                    <!-- Days of Week Header -->
+                    <div class="grid grid-cols-7 gap-1 text-center mb-1.5">
+                        <div class="text-[11px] font-bold text-slate-400 py-1">SUN</div>
+                        <div class="text-[11px] font-bold text-slate-400 py-1">MON</div>
+                        <div class="text-[11px] font-bold text-slate-400 py-1">TUE</div>
+                        <div class="text-[11px] font-bold text-slate-400 py-1">WED</div>
+                        <div class="text-[11px] font-bold text-slate-400 py-1">THU</div>
+                        <div class="text-[11px] font-bold text-slate-400 py-1">FRI</div>
+                        <div class="text-[11px] font-bold text-slate-400 py-1">SAT</div>
+                    </div>
+
+                    <!-- Dynamic Calendar Days Grid -->
+                    <div id="calendar-grid" class="grid grid-cols-7 gap-1.5">
+                        <!-- Populated dynamically via JS -->
+                    </div>
+
+                    <!-- Compact Precision Time Adjuster -->
+                    <div class="mt-3 pt-2.5 border-t border-slate-100 dark:border-slate-700/60 flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-1.5 min-w-0">
+                            <svg class="w-3.5 h-3.5 text-rose-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                            </svg>
+                            <span class="text-[11px] font-bold text-slate-600 dark:text-slate-300 truncate">Log Time:</span>
+                        </div>
+
+                        <div class="flex items-center gap-1.5">
+                            <input id="calendar-time-input" type="time" step="1" onchange="onCalendarTimeEdited()" aria-label="Exact Hour Minute Second" class="px-2 py-1 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200/90 dark:border-slate-700 text-[11px] font-bold text-slate-800 dark:text-slate-100 tabular-nums focus:outline-none focus:ring-2 focus:ring-rose-500" />
+                            <button type="button" id="btn-sync-live-time" onclick="syncTimeToLiveNow()" class="px-2 py-1 rounded-lg bg-rose-50 dark:bg-rose-950/60 hover:bg-rose-100 dark:hover:bg-rose-900/50 active:scale-95 text-rose-600 dark:text-rose-300 border border-rose-200/80 dark:border-rose-900/60 font-extrabold text-[10px] tracking-tight transition">
+                                Now
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Year Bar Graph Mode Container (Hidden by default) -->
+                <div id="graph-mode-container" class="hidden space-y-3">
+                    <div class="flex items-center justify-between px-1">
+                        <div class="flex items-center gap-2">
+                            <button type="button" onclick="changeGraphYear(-1)" class="w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-700 flex items-center justify-center text-xs font-bold">‹</button>
+                            <h3 id="graph-year-title" class="font-display font-extrabold text-sm text-slate-900 dark:text-white">2026 Cycle &amp; Symptom Bar Graph</h3>
+                            <button type="button" onclick="changeGraphYear(1)" class="w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-700 flex items-center justify-center text-xs font-bold">›</button>
+                        </div>
+                    </div>
+
+                    <!-- Graph Legend -->
+                    <div class="flex items-center gap-3 text-[10px] font-bold text-slate-500 dark:text-slate-400 px-1">
+                        <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-rose-500"></span> Heavy / High</span>
+                        <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-amber-400"></span> Medium</span>
+                        <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-400"></span> Light / Low</span>
+                    </div>
+
+                    <!-- Bar Graph Scrollable List for all 12 Months -->
+                    <div id="year-bars-list" class="space-y-2 max-h-72 overflow-y-auto no-scrollbar pr-1">
+                        <!-- Populated dynamically -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- 2.5. Daily Symptoms & Leaking Log (Placed EXACTLY RIGHT BELOW THE CALENDAR) -->
             <section class="bg-white dark:bg-slate-800/80 rounded-3xl p-4 shadow-sm border border-slate-100 dark:border-slate-800 space-y-3">
                 <div class="flex items-center justify-between">
                     <div>
-                        <h4 class="font-display font-bold text-sm text-slate-900 dark:text-white">Daily Symptoms Log</h4>
+                        <h4 class="font-display font-bold text-sm text-slate-900 dark:text-white">Daily Symptoms &amp; Leak Log</h4>
                         <p id="symptom-log-date-label" class="text-[11px] text-slate-500 dark:text-slate-400">Recording for Today</p>
                     </div>
                     <span id="symptom-logged-badge" class="hidden px-2 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 font-extrabold text-[10px]">
@@ -257,91 +355,32 @@
                 </div>
             </section>
 
-            <!-- 2. Live Interactive Calendar Card -->
-            <section class="bg-white dark:bg-slate-800/80 rounded-3xl p-4 shadow-sm border border-slate-100 dark:border-slate-800">
-                <!-- Compact Slim Day Adjuster Strip (Directly Above Month Adjuster) -->
-                <div class="flex items-center justify-between bg-slate-50 dark:bg-slate-900/60 border border-slate-200/70 dark:border-slate-700/60 rounded-xl px-1.5 py-1 mb-2">
-                    <button type="button" onclick="stepSelectedDay(-1)" aria-label="Previous Day" class="flex items-center gap-0.5 px-2 py-1 rounded-lg bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 active:scale-95 text-slate-700 dark:text-slate-200 font-bold text-[11px] shadow-2xs border border-slate-200/60 dark:border-slate-700 transition">
-                        <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
-                        </svg>
-                        <span>-1d</span>
-                    </button>
-
-                    <button type="button" onclick="jumpToToday()" class="flex items-center gap-1.5 px-2 py-0.5 rounded-lg hover:bg-white/80 dark:hover:bg-slate-800 active:scale-95 transition">
-                        <span class="text-[10px] font-medium text-slate-400">Selected:</span>
-                        <span id="selected-date-label" class="text-[11px] font-bold text-slate-800 dark:text-slate-200">
-                            Today
-                        </span>
-                        <span id="today-pill" class="px-1.5 py-0.5 rounded text-[9px] font-extrabold bg-rose-500 text-white tracking-wide leading-none">
-                            TODAY
-                        </span>
-                    </button>
-
-                    <button type="button" onclick="stepSelectedDay(1)" aria-label="Next Day" class="flex items-center gap-0.5 px-2 py-1 rounded-lg bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 active:scale-95 text-slate-700 dark:text-slate-200 font-bold text-[11px] shadow-2xs border border-slate-200/60 dark:border-slate-700 transition">
-                        <span>+1d</span>
-                        <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
-                        </svg>
-                    </button>
-                </div>
-
-                <!-- Month Navigation Header -->
-                <div class="flex items-center justify-between mb-3 px-1">
-                    <button type="button" onclick="changeMonth(-1)" aria-label="Previous Month" class="w-8 h-8 rounded-xl bg-slate-50 dark:bg-slate-900/60 hover:bg-slate-100 dark:hover:bg-slate-700 active:scale-95 flex items-center justify-center text-slate-600 dark:text-slate-300 transition">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
-                        </svg>
-                    </button>
-
-                    <div class="text-center">
-                        <h3 id="calendar-month-year" class="font-display font-bold text-sm text-slate-900 dark:text-white">
-                            December 2026
-                        </h3>
+            <!-- 2.8. Saved Cycles History Card (With Expandable Period Logs & Symptoms Detail) -->
+            <section class="bg-white dark:bg-slate-800/80 rounded-3xl p-4 shadow-sm border border-slate-100 dark:border-slate-800 space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                    <div>
+                        <div class="flex items-center gap-1.5">
+                            <h4 class="font-display font-bold text-sm text-slate-900 dark:text-white">Saved Cycles History</h4>
+                            <span id="saved-cycles-count" class="px-2 py-0.5 rounded-full bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 font-extrabold text-[10px] tabular-nums">
+                                1
+                            </span>
+                        </div>
+                        <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Click any period log to expand details &amp; recorded symptoms</p>
                     </div>
-
-                    <button type="button" onclick="changeMonth(1)" aria-label="Next Month" class="w-8 h-8 rounded-xl bg-slate-50 dark:bg-slate-900/60 hover:bg-slate-100 dark:hover:bg-slate-700 active:scale-95 flex items-center justify-center text-slate-600 dark:text-slate-300 transition">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+                    <button type="button" onclick="openAddPastCycleModal()" class="shrink-0 px-2.5 py-1.5 rounded-xl bg-slate-900 dark:bg-slate-700 hover:bg-slate-800 active:scale-95 text-white font-display font-bold text-[11px] flex items-center gap-1 transition">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
                         </svg>
+                        <span>Log Past Cycle</span>
                     </button>
                 </div>
 
-                <!-- Days of Week Header -->
-                <div class="grid grid-cols-7 gap-1 text-center mb-1.5">
-                    <div class="text-[11px] font-bold text-slate-400 py-1">SUN</div>
-                    <div class="text-[11px] font-bold text-slate-400 py-1">MON</div>
-                    <div class="text-[11px] font-bold text-slate-400 py-1">TUE</div>
-                    <div class="text-[11px] font-bold text-slate-400 py-1">WED</div>
-                    <div class="text-[11px] font-bold text-slate-400 py-1">THU</div>
-                    <div class="text-[11px] font-bold text-slate-400 py-1">FRI</div>
-                    <div class="text-[11px] font-bold text-slate-400 py-1">SAT</div>
-                </div>
-
-                <!-- Dynamic Calendar Days Grid -->
-                <div id="calendar-grid" class="grid grid-cols-7 gap-1.5">
-                    <!-- Populated dynamically via JS -->
-                </div>
-
-                <!-- Compact Precision Time Adjuster (HH:MM:SS + Live Now Sync) -->
-                <div class="mt-3 pt-2.5 border-t border-slate-100 dark:border-slate-700/60 flex items-center justify-between gap-2">
-                    <div class="flex items-center gap-1.5 min-w-0">
-                        <svg class="w-3.5 h-3.5 text-rose-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                        </svg>
-                        <span class="text-[11px] font-bold text-slate-600 dark:text-slate-300 truncate">Log Time:</span>
-                    </div>
-
-                    <div class="flex items-center gap-1.5">
-                        <input id="calendar-time-input" type="time" step="1" onchange="onCalendarTimeEdited()" aria-label="Exact Hour Minute Second" class="px-2 py-1 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200/90 dark:border-slate-700 text-[11px] font-bold text-slate-800 dark:text-slate-100 tabular-nums focus:outline-none focus:ring-2 focus:ring-rose-500" />
-                        <button type="button" id="btn-sync-live-time" onclick="syncTimeToLiveNow()" class="px-2 py-1 rounded-lg bg-rose-50 dark:bg-rose-950/60 hover:bg-rose-100 dark:hover:bg-rose-900/50 active:scale-95 text-rose-600 dark:text-rose-300 border border-rose-200/80 dark:border-rose-900/60 font-extrabold text-[10px] tracking-tight transition">
-                            Now
-                        </button>
-                    </div>
+                <div id="cycles-history-list" class="space-y-2">
+                    <!-- Populated dynamically -->
                 </div>
             </section>
 
-            <!-- 2.5. Live Keyless OpenStreetMap Supply Finder Map -->
+            <!-- 3. Live GPS Supply Finder Map (Pharmacies & Pads) -->
             <section id="supply-map-section" class="bg-white dark:bg-slate-800/80 rounded-3xl p-4 shadow-sm border border-slate-100 dark:border-slate-800 space-y-3">
                 <div class="flex items-start justify-between gap-2">
                     <div>
@@ -361,11 +400,9 @@
                     </button>
                 </div>
 
-                <!-- Interactive Map Container -->
                 <div class="relative w-full h-56 rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-700 bg-slate-900">
                     <div id="supplies-map" class="w-full h-full z-0"></div>
 
-                    <!-- Permission / Initial Prompt Overlay -->
                     <div id="map-permission-overlay" class="absolute inset-0 z-10 bg-slate-900/85 backdrop-blur-xs flex flex-col items-center justify-center p-4 text-center">
                         <div class="w-10 h-10 rounded-2xl bg-rose-500/20 border border-rose-400/40 text-rose-400 flex items-center justify-center mb-2">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
@@ -382,14 +419,12 @@
                         </button>
                     </div>
 
-                    <!-- Loading Spinner Pill on Map -->
                     <div id="map-loading-pill" class="hidden absolute top-2.5 left-1/2 -translate-x-1/2 z-20 px-3 py-1 rounded-full bg-slate-900/90 text-white text-[10px] font-bold flex items-center gap-1.5 shadow-md border border-slate-700">
                         <span class="w-2 h-2 rounded-full bg-rose-400 animate-ping"></span>
                         <span id="map-loading-text">Scanning nearby pharmacies...</span>
                     </div>
                 </div>
 
-                <!-- Manual Area Search Fallback -->
                 <div id="manual-location-bar" class="hidden bg-slate-50 dark:bg-slate-900/60 rounded-2xl p-2.5 border border-slate-200/80 dark:border-slate-700/60 space-y-1.5">
                     <div class="flex items-center justify-between">
                         <span id="gps-error-hint" class="text-[10px] font-semibold text-amber-700 dark:text-amber-400">GPS unavailable — enter area or neighborhood:</span>
@@ -402,7 +437,6 @@
                     </div>
                 </div>
 
-                <!-- Category Filter Chips -->
                 <div id="supply-filter-bar" class="hidden flex items-center gap-1.5 overflow-x-auto no-scrollbar">
                     <button type="button" data-filter="all" onclick="setSupplyFilter('all')" class="supply-filter-chip px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-900 dark:bg-slate-700 text-white transition">
                         All (<span id="count-all">0</span>)
@@ -418,75 +452,8 @@
                     </button>
                 </div>
 
-                <!-- Distance-Sorted Nearby Supply Shops List -->
                 <div id="nearby-shops-list" class="space-y-2 max-h-60 overflow-y-auto no-scrollbar">
-                    <!-- Populated dynamically after GPS scan -->
-                </div>
-            </section>
-
-            <!-- 2.8. Saved Cycles History Card (Persistent Multi-Cycle Log) -->
-            <section class="bg-white dark:bg-slate-800/80 rounded-3xl p-4 shadow-sm border border-slate-100 dark:border-slate-800 space-y-3">
-                <div class="flex items-center justify-between gap-2">
-                    <div>
-                        <div class="flex items-center gap-1.5">
-                            <h4 class="font-display font-bold text-sm text-slate-900 dark:text-white">Saved Cycles History</h4>
-                            <span id="saved-cycles-count" class="px-2 py-0.5 rounded-full bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 font-extrabold text-[10px] tabular-nums">
-                                1
-                            </span>
-                        </div>
-                        <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">All logged Day 1 timestamps &amp; recorded symptoms</p>
-                    </div>
-                    <button type="button" onclick="openAddPastCycleModal()" class="shrink-0 px-2.5 py-1.5 rounded-xl bg-slate-900 dark:bg-slate-700 hover:bg-slate-800 active:scale-95 text-white font-display font-bold text-[11px] flex items-center gap-1 transition">
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
-                        </svg>
-                        <span>Log Past Cycle</span>
-                    </button>
-                </div>
-
-                <div id="cycles-history-list" class="space-y-2">
-                    <!-- Populated dynamically from localStorage -->
-                </div>
-            </section>
-
-            <!-- 3. Cycle Phases Guide / Legend -->
-            <section class="bg-white dark:bg-slate-800/80 rounded-3xl p-4 shadow-sm border border-slate-100 dark:border-slate-800">
-                <h4 class="font-display font-bold text-xs uppercase tracking-wider text-slate-400 mb-3 px-1">
-                    Cycle Phases Guide
-                </h4>
-                <div class="grid grid-cols-2 gap-2">
-                    <!-- Menstrual -->
-                    <div class="p-2.5 rounded-2xl bg-rose-50/70 dark:bg-rose-950/30 border border-rose-100 dark:border-rose-900/50 flex items-center gap-2.5">
-                        <span class="w-3 h-3 rounded-full bg-rose-500 shrink-0"></span>
-                        <div>
-                            <div class="text-xs font-bold text-rose-950 dark:text-rose-200">Menstrual</div>
-                            <div class="text-[11px] font-medium text-rose-600 dark:text-rose-400">Days 1 – 5</div>
-                        </div>
-                    </div>
-                    <!-- Follicular -->
-                    <div class="p-2.5 rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-100 dark:border-emerald-900/50 flex items-center gap-2.5">
-                        <span class="w-3 h-3 rounded-full bg-emerald-500 shrink-0"></span>
-                        <div>
-                            <div class="text-xs font-bold text-emerald-950 dark:text-emerald-200">Follicular</div>
-                            <div class="text-[11px] font-medium text-emerald-600 dark:text-emerald-400">Days 6 – 13</div>
-                        </div>
-                    </div>
-                    <!-- Ovulation -->
-                    <div class="p-2.5 rounded-2xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-100 dark:border-amber-900/50 flex items-center gap-2.5">
-                        <span class="w-3 h-3 rounded-full bg-amber-500 shrink-0"></span>
-                        <div>
-                            <div class="text-xs font-bold text-amber-950 dark:text-amber-200">Ovulation</div>
-                            <div class="text-[11px] font-medium text-amber-600 dark:text-amber-400">Days 14 – 16</div>
-                        </div>
-                    </div>
-                    <!-- Luteal -->
-                    <div class="p-2.5 rounded-2xl bg-violet-50/70 dark:bg-violet-950/30 border border-violet-100 dark:border-violet-900/50 flex items-center gap-2.5">
-                        <span class="w-3 h-3 rounded-full bg-violet-500 shrink-0"></span>
-                        <div>
-                            <div class="text-xs font-bold text-violet-950 dark:text-violet-200">Luteal</div>
-                            <div class="text-[11px] font-medium text-violet-600 dark:text-violet-400">Days 17 – 28</div>
-                        </div>
-                    </div>
+                    <!-- Populated dynamically -->
                 </div>
             </section>
 
@@ -494,7 +461,6 @@
 
         <!-- Fixed Bottom Action Dock -->
         <div id="bottom-action-dock" class="absolute bottom-0 inset-x-0 p-4 bg-gradient-to-t from-[#FAFAFC] via-[#FAFAFC] dark:from-slate-900 dark:via-slate-900 to-transparent pt-6 z-20 transition-colors duration-300">
-            <!-- Primary 'Set as Period Day 1' Button -->
             <div id="cta-button-wrapper" class="space-y-1.5">
                 <button type="button" id="btn-set-day-one" onclick="openConfirmDayOneModal()" class="w-full py-4 px-5 rounded-2xl bg-gradient-to-r from-rose-500 to-pink-600 hover:from-rose-600 hover:to-pink-700 active:scale-[0.98] text-white font-display font-bold text-sm shadow-lg shadow-rose-500/25 flex items-center justify-center gap-2.5 transition-all cursor-pointer">
                     <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
@@ -509,7 +475,6 @@
                 </div>
             </div>
 
-            <!-- Calm Mid-Cycle Guard Pill -->
             <div id="mid-cycle-guard" class="hidden bg-white/95 dark:bg-slate-800/95 backdrop-blur-md border border-slate-200/90 dark:border-slate-700 rounded-2xl px-4 py-3 shadow-sm flex items-center justify-between gap-2">
                 <div class="flex items-center gap-2 min-w-0">
                     <span class="w-2 h-2 rounded-full bg-rose-500 shrink-0"></span>
@@ -629,7 +594,7 @@
             </div>
         </div>
 
-        <!-- Custom Confirmation Modal for Resetting Data -->
+        <!-- Reset Modal -->
         <div id="reset-modal" class="hidden absolute inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-5">
             <div class="bg-white dark:bg-slate-800 rounded-3xl p-6 w-full max-w-[320px] shadow-2xl border border-slate-100 dark:border-slate-700 text-center">
                 <div class="w-12 h-12 rounded-2xl bg-rose-50 dark:bg-rose-950/60 text-rose-500 flex items-center justify-center mx-auto mb-3">
@@ -639,10 +604,10 @@
                 </div>
                 <h3 class="font-display font-bold text-base text-slate-900 dark:text-white">Cycle Start Options</h3>
                 <p class="text-xs text-slate-500 dark:text-slate-400 mt-1.5 leading-relaxed">
-                    Restore the default start timestamp (<span class="font-semibold text-slate-700 dark:text-slate-300">Nov 30, 2026 at 7:30:00 PM</span>) or clear all cycle data.
+                    Restore default timestamp (<span class="font-semibold text-slate-700 dark:text-slate-300">Nov 30, 2026 at 7:30:00 PM</span>) or clear all data.
                 </p>
                 <div class="flex flex-col gap-2 mt-5">
-                    <button type="button" onclick="restoreDefaultNov30()" class="w-full py-2.5 px-4 rounded-xl bg-rose-500 hover:bg-rose-600 text-white font-semibold text-xs shadow-sm shadow-rose-200 dark:shadow-none transition">
+                    <button type="button" onclick="restoreDefaultNov30()" class="w-full py-2.5 px-4 rounded-xl bg-rose-500 hover:bg-rose-600 text-white font-semibold text-xs shadow-sm transition">
                         Reset to Nov 30, 7:30:00 PM
                     </button>
                     <div class="grid grid-cols-2 gap-2">
@@ -661,10 +626,10 @@
 
     <script>
         /**
-         * LowFlo — Live Mobile Period & Cycle Tracker + Dark/Light Mode + Symptoms Logger + Keyless Map
+         * LowFlo — Live Mobile Period & Cycle Tracker + Dark/Light Mode + Linked Symptoms History + Year Bar Graph
          */
 
-        const CYCLES_STORAGE_KEY = 'lowflo_cycles_v3';
+        const CYCLES_STORAGE_KEY = 'lowflo_cycles_v4_forever';
         const LEGACY_STORAGE_KEY = 'lowflo_period_start_timestamp_v2';
         const CYCLE_LENGTH = 28;
         const MS_PER_DAY = 1000 * 60 * 60 * 24;
@@ -755,6 +720,9 @@
         let isCustomTimeSelected = false;
         let toastTimer = null;
         let isDarkMode = localStorage.getItem('lowflo_dark_mode') === 'true';
+        let isGraphViewActive = false;
+        let graphYear = realToday.getFullYear();
+        let expandedCycleId = null;
 
         // Supply Map State
         let supplyMap = null;
@@ -770,7 +738,6 @@
             periodStartTimestamp = savedCycles.length > 0 ? new Date(savedCycles[0].startISO) : null;
         }
 
-        // Dark / Light Mode Handler
         function applyDarkMode(dark) {
             isDarkMode = dark;
             localStorage.setItem('lowflo_dark_mode', dark);
@@ -780,7 +747,6 @@
                 document.documentElement.classList.remove('dark');
             }
             if (supplyMap) {
-                // Refresh map tiles theme if needed
                 updateMapTilesTheme();
             }
         }
@@ -965,7 +931,7 @@
             }
         }
 
-        // Symptoms Recorder Management (Linked strictly to active cycle context for selectedDate)
+        // Symptoms Recorder (Strictly linked to active cycle context for selectedDate)
         function renderSymptomsForm() {
             const selectedCtx = getCycleContextForDate(selectedDate);
             const dateKey = getDateKey(selectedDate);
@@ -995,7 +961,6 @@
                 else badge.classList.add('hidden');
             }
 
-            // Update button styles
             ['stomach', 'leaking'].forEach(type => {
                 const activeVal = type === 'stomach' ? stomachSev : leakingSev;
                 const btns = document.querySelectorAll(`.symptom-btn-${type}`);
@@ -1027,7 +992,6 @@
 
             selectedCtx.cycle.symptoms[dateKey][type] = severity;
 
-            // If both are none, clean up
             if (selectedCtx.cycle.symptoms[dateKey].stomach === 'none' && selectedCtx.cycle.symptoms[dateKey].leaking === 'none') {
                 delete selectedCtx.cycle.symptoms[dateKey];
             }
@@ -1036,6 +1000,7 @@
             renderSymptomsForm();
             renderCalendar();
             renderCyclesHistory();
+            if (isGraphViewActive) renderYearBarGraph();
             showToast(`Logged ${type}: ${severity}`);
         }
 
@@ -1093,7 +1058,106 @@
             document.getElementById('cycle-progress-marker').style.left = `${pct}%`;
         }
 
+        // Toggle Calendar Mode vs Year Bar Graph Mode
+        function toggleCalendarGraphView() {
+            isGraphViewActive = !isGraphViewActive;
+            const calContainer = document.getElementById('calendar-mode-container');
+            const graphContainer = document.getElementById('graph-mode-container');
+            const toggleText = document.getElementById('btn-graph-toggle-text');
+            const titleEl = document.getElementById('calendar-mode-title');
+
+            if (isGraphViewActive) {
+                calContainer.classList.add('hidden');
+                graphContainer.classList.remove('hidden');
+                toggleText.textContent = 'Show Monthly Calendar';
+                titleEl.textContent = 'Yearly Cycle & Symptom Bar Graph';
+                renderYearBarGraph();
+            } else {
+                graphContainer.classList.add('hidden');
+                calContainer.classList.remove('hidden');
+                toggleText.textContent = 'Show Year Bar Graph';
+                titleEl.textContent = 'Monthly Calendar View';
+                renderCalendar();
+            }
+        }
+
+        function changeGraphYear(delta) {
+            graphYear += delta;
+            renderYearBarGraph();
+        }
+
+        function renderYearBarGraph() {
+            const titleEl = document.getElementById('graph-year-title');
+            if (titleEl) titleEl.textContent = `${graphYear} Cycle & Symptom Graph`;
+
+            const listEl = document.getElementById('year-bars-list');
+            if (!listEl) return;
+            listEl.innerHTML = '';
+
+            const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+
+            monthNames.forEach((mName, mIdx) => {
+                const daysInMonth = new Date(graphYear, mIdx + 1, 0).getDate();
+                
+                // Build day breakdown row
+                let daysHtml = '';
+                let activeDaysCount = 0;
+
+                for (let d = 1; d <= daysInMonth; d++) {
+                    const checkDate = new Date(graphYear, mIdx, d);
+                    const cycleDay = getCycleDayNumber(checkDate);
+                    const ctx = getCycleContextForDate(checkDate);
+                    const dateKey = getDateKey(checkDate);
+
+                    let bgClass = 'bg-slate-100 dark:bg-slate-800';
+                    let titleTooltip = `${mName} ${d}: No period`;
+
+                    if (cycleDay !== null && cycleDay <= CYCLE_LENGTH) {
+                        activeDaysCount++;
+                        bgClass = 'bg-rose-400 dark:bg-rose-500';
+                        titleTooltip = `${mName} ${d}: Day ${cycleDay}`;
+                    }
+
+                    // Check symptoms severity for cramp/leaking color coding (Heavy=red, Medium=yellow, Light=green)
+                    if (ctx && ctx.cycle.symptoms && ctx.cycle.symptoms[dateKey]) {
+                        const sym = ctx.cycle.symptoms[dateKey];
+                        const maxSev = (sym.stomach === 'high' || sym.leaking === 'high') ? 'high' :
+                                       (sym.stomach === 'medium' || sym.leaking === 'medium') ? 'medium' :
+                                       ((sym.stomach === 'low' || sym.leaking === 'low') ? 'low' : 'none');
+
+                        if (maxSev === 'high') {
+                            bgClass = 'bg-rose-600 dark:bg-rose-600 ring-1 ring-rose-300';
+                            titleTooltip += ' [Heavy Symptom]';
+                        } else if (maxSev === 'medium') {
+                            bgClass = 'bg-amber-400 dark:bg-amber-500';
+                            titleTooltip += ' [Medium Symptom]';
+                        } else if (maxSev === 'low') {
+                            bgClass = 'bg-emerald-400 dark:bg-emerald-500';
+                            titleTooltip += ' [Light Symptom]';
+                        }
+                    }
+
+                    daysHtml += `<div class="h-5 flex-1 rounded-xs ${bgClass} transition-all" title="${titleTooltip}"></div>`;
+                }
+
+                const row = document.createElement('div');
+                row.className = 'p-2 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/60 dark:border-slate-800 space-y-1';
+                row.innerHTML = `
+                    <div class="flex items-center justify-between text-xs">
+                        <span class="font-bold text-slate-800 dark:text-slate-200">${mName}</span>
+                        <span class="text-[10px] font-semibold text-slate-400">${activeDaysCount} active days</span>
+                    </div>
+                    <div class="flex items-center gap-0.5 w-full">
+                        ${daysHtml}
+                    </div>
+                `;
+                listEl.appendChild(row);
+            });
+        }
+
         function renderCalendar() {
+            if (isGraphViewActive) return;
+
             const monthYearEl = document.getElementById('calendar-month-year');
             const selectedLabelEl = document.getElementById('selected-date-label');
             const todayPillEl = document.getElementById('today-pill');
@@ -1177,7 +1241,6 @@
                     btn.appendChild(cycleTag);
                 }
 
-                // Small indicator dot if symptoms recorded
                 if (hasSymptoms) {
                     const symDot = document.createElement('span');
                     symDot.className = 'absolute bottom-1 right-1 w-1.5 h-1.5 rounded-full bg-amber-500';
@@ -1189,6 +1252,7 @@
             }
         }
 
+        // Render Saved Cycles History with Expandable Period Logs & Linked Symptoms Details
         function renderCyclesHistory() {
             const listEl = document.getElementById('cycles-history-list');
             const countBadge = document.getElementById('saved-cycles-count');
@@ -1211,27 +1275,32 @@
                 const startObj = new Date(cyc.startISO);
                 const isLatest = idx === 0;
                 const newerCycleStart = idx > 0 ? new Date(savedCycles[idx - 1].startISO) : null;
+                const isExpanded = expandedCycleId === cyc.id;
 
                 const durationBadgeText = isLatest
                     ? `Active • Day ${getCycleDayNumber(realToday) || 1}`
                     : `Length: ${formatCycleSpan(startObj, newerCycleStart)}`;
 
-                const symptomsCount = cyc.symptoms ? Object.keys(cyc.symptoms).length : 0;
+                const symptomsEntries = cyc.symptoms ? Object.entries(cyc.symptoms) : [];
 
                 const card = document.createElement('div');
-                card.className = `p-3 rounded-2xl border flex items-center justify-between gap-2 transition ${
+                card.className = `p-3 rounded-2xl border transition ${
                     isLatest
                         ? 'bg-rose-50/70 dark:bg-rose-950/30 border-rose-200/90 dark:border-rose-900/50'
-                        : 'bg-slate-50/80 dark:bg-slate-900/50 border-slate-200/70 dark:border-slate-800 hover:bg-slate-100/70 dark:hover:bg-slate-900/80'
+                        : 'bg-slate-50/80 dark:bg-slate-900/50 border-slate-200/70 dark:border-slate-800'
                 }`;
+
+                // Header / Summary Row
+                const headerRow = document.createElement('div');
+                headerRow.className = 'flex items-center justify-between gap-2';
 
                 const leftCol = document.createElement('button');
                 leftCol.type = 'button';
                 leftCol.onclick = () => {
-                    selectCalendarDate(startObj);
-                    showToast(`Jumped to ${startObj.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}`);
+                    expandedCycleId = isExpanded ? null : cyc.id;
+                    renderCyclesHistory();
                 };
-                leftCol.className = 'text-left min-w-0 flex-1';
+                leftCol.className = 'text-left min-w-0 flex-1 cursor-pointer';
 
                 leftCol.innerHTML = `
                     <div class="flex items-center gap-1.5 flex-wrap">
@@ -1243,27 +1312,73 @@
                         <span class="text-[10px] font-bold ${isLatest ? 'text-rose-700 dark:text-rose-300' : 'text-slate-600 dark:text-slate-400'} tabular-nums">
                             ${durationBadgeText}
                         </span>
-                        ${symptomsCount > 0 ? `<span class="px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 text-[9px] font-bold">${symptomsCount} symptom log(s)</span>` : ''}
+                        ${symptomsEntries.length > 0 ? `<span class="px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 text-[9px] font-bold">${symptomsEntries.length} symptom log(s)</span>` : ''}
                     </div>
-                    <div class="text-xs font-bold text-slate-900 dark:text-white mt-1 truncate tabular-nums">
-                        ${formatExactTimestamp(startObj)}
+                    <div class="text-xs font-bold text-slate-900 dark:text-white mt-1 truncate tabular-nums flex items-center gap-1.5">
+                        <span>${formatExactTimestamp(startObj)}</span>
+                        <span class="text-[10px] text-rose-500 font-semibold">(${isExpanded ? 'Hide details ▴' : 'Expand details ▾'})</span>
                     </div>
-                    ${cyc.note ? `<div class="text-[10px] text-slate-500 dark:text-slate-400 truncate mt-0.5">${escapeHtml(cyc.note)}</div>` : ''}
                 `;
+
+                const rightActions = document.createElement('div');
+                rightActions.className = 'flex items-center gap-1.5';
+
+                const jumpBtn = document.createElement('button');
+                jumpBtn.type = 'button';
+                jumpBtn.title = 'Jump to date on calendar';
+                jumpBtn.onclick = () => {
+                    selectCalendarDate(startObj);
+                    showToast(`Jumped to ${startObj.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}`);
+                };
+                jumpBtn.className = 'px-2 py-1.5 rounded-xl bg-white dark:bg-slate-800 hover:bg-slate-100 text-slate-700 dark:text-slate-200 text-[11px] font-bold transition';
+                jumpBtn.textContent = 'View';
 
                 const deleteBtn = document.createElement('button');
                 deleteBtn.type = 'button';
                 deleteBtn.title = 'Delete saved cycle';
                 deleteBtn.onclick = () => deleteCycleEntry(cyc.id);
-                deleteBtn.className = 'p-2 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-white dark:hover:bg-slate-800 active:scale-95 transition shrink-0';
+                deleteBtn.className = 'p-2 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-white dark:hover:bg-slate-800 active:scale-95 transition';
                 deleteBtn.innerHTML = `
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
                     </svg>
                 `;
 
-                card.appendChild(leftCol);
-                card.appendChild(deleteBtn);
+                rightActions.appendChild(jumpBtn);
+                rightActions.appendChild(deleteBtn);
+
+                headerRow.appendChild(leftCol);
+                headerRow.appendChild(rightActions);
+                card.appendChild(headerRow);
+
+                // Expandable Details Section (Showing exact time & day symptoms recorded for this cycle)
+                if (isExpanded) {
+                    const detailsBox = document.createElement('div');
+                    detailsBox.className = 'mt-3 pt-3 border-t border-slate-200/70 dark:border-slate-800 space-y-2 text-xs';
+
+                    if (symptomsEntries.length === 0) {
+                        detailsBox.innerHTML = `
+                            <p class="text-[11px] text-slate-500 dark:text-slate-400 italic">No symptoms or bleeding logs recorded for this period cycle yet. Select a day in this cycle and use the symptom logger above to record.</p>
+                        `;
+                    } else {
+                        let symHtml = `<div class="text-[10px] font-extrabold uppercase tracking-wider text-rose-500 mb-1">Recorded Symptoms &amp; Leakage Log:</div>`;
+                        symptomsEntries.forEach(([dKey, symData]) => {
+                            symHtml += `
+                                <div class="bg-white dark:bg-slate-800 p-2 rounded-xl border border-slate-200/60 dark:border-slate-700/60 flex items-center justify-between text-[11px]">
+                                    <span class="font-bold text-slate-800 dark:text-slate-200 tabular-nums">${dKey}</span>
+                                    <div class="flex items-center gap-2">
+                                        <span class="px-1.5 py-0.5 rounded bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 font-semibold">Cramp: ${symData.stomach}</span>
+                                        <span class="px-1.5 py-0.5 rounded bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 font-semibold">Leak: ${symData.leaking}</span>
+                                    </div>
+                                </div>
+                            `;
+                        });
+                        detailsBox.innerHTML = symHtml;
+                    }
+
+                    card.appendChild(detailsBox);
+                }
+
                 listEl.appendChild(card);
             });
         }
@@ -1315,6 +1430,7 @@
             renderCalendar();
             renderCyclesHistory();
             renderActionDock();
+            if (isGraphViewActive) renderYearBarGraph();
         }
 
         function selectCalendarDate(dateObj) {
@@ -1584,7 +1700,7 @@
 
         /**
          * ============================================================================
-         * LIVE KEYLESS OPENSTREETMAP SUPPLY FINDER MAP (FIXED API KEY ISSUES)
+         * LIVE KEYLESS OPENSTREETMAP SUPPLY FINDER MAP (FIXED DARK MODE API KEY ISSUES)
          * ============================================================================
          */
 
@@ -1627,7 +1743,6 @@
                 supplyMap.removeLayer(tileLayerInstance);
             }
 
-            // Using free, keyless OpenStreetMap tile layers or CartoDB tiles with correct dark/light styling
             const tileUrl = isDarkMode
                 ? 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png'
                 : 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
@@ -1866,9 +1981,6 @@
                 seenKeys.add(dedupKey);
 
                 const distMeters = computeDistanceMeters(lat, lon, sLat, sLon);
-                const address = [tags['addr:street'], tags['addr:housenumber'], tags['addr:suburb']]
-                    .filter(Boolean)
-                    .join(' ');
 
                 parsedShops.push({
                     id: el.id,
@@ -1880,8 +1992,7 @@
                     supplyNote,
                     pinColor,
                     distMeters,
-                    openingHours: tags.opening_hours || '',
-                    address
+                    openingHours: tags.opening_hours || ''
                 });
             });
 
