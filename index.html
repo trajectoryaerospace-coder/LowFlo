@@ -1,0 +1,2035 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>LowFlo — Live Cycle & Period Tracker</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- Leaflet.js CSS & JS for Live Interactive GPS Supply Finder Map -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    }
+                }
+            }
+        };
+    </script>
+    <style>
+        /* Strictly mobile portrait experience & smooth scrolling */
+        body {
+            background-color: #F3F4F6;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+        
+        /* Custom scrollbar hiding for clean app look */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* Subtle pulse animation for Today's indicator */
+        @keyframes softPulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.15); opacity: 0.85; }
+        }
+        .today-dot {
+            animation: softPulse 2.5s infinite ease-in-out;
+        }
+
+        /* Prominent heartbeat glow pulse for Day 26+ (after Day 25) */
+        @keyframes ctaHeartbeatPulse {
+            0%, 100% {
+                transform: scale(1);
+                box-shadow: 0 10px 25px -5px rgba(244, 63, 94, 0.45), 0 0 0 0 rgba(244, 63, 94, 0.65);
+            }
+            50% {
+                transform: scale(1.028);
+                box-shadow: 0 16px 32px -4px rgba(244, 63, 94, 0.65), 0 0 0 10px rgba(244, 63, 94, 0);
+            }
+        }
+        .animate-cta-pulse {
+            animation: ctaHeartbeatPulse 1.6s infinite ease-in-out;
+        }
+
+        /* Pulsing GPS User Location Beacon on Leaflet Map */
+        @keyframes gpsBeaconPing {
+            0% { transform: scale(0.8); opacity: 0.9; }
+            75%, 100% { transform: scale(2.4); opacity: 0; }
+        }
+        .gps-beacon-ring {
+            animation: gpsBeaconPing 2s cubic-bezier(0, 0, 0.2, 1) infinite;
+        }
+        .leaflet-container {
+            font-family: 'Inter', sans-serif !important;
+            background: #0f172a !important;
+        }
+        .leaflet-popup-content-wrapper {
+            border-radius: 16px !important;
+            box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.25) !important;
+        }
+        .leaflet-popup-content {
+            margin: 10px 12px !important;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center sm:p-4 font-sans text-slate-800 antialiased">
+
+    <!-- Phone Portrait App Shell -->
+    <div id="app-shell" class="w-full max-w-[430px] min-h-screen sm:min-h-[844px] sm:max-h-[880px] bg-[#FAFAFC] sm:rounded-[2.75rem] sm:shadow-2xl sm:border-[8px] sm:border-slate-900 flex flex-col justify-between overflow-hidden relative">
+        
+        <!-- Top Safe Area & App Header -->
+        <header class="px-5 pt-6 pb-3 bg-white/80 backdrop-blur-md sticky top-0 z-20 border-b border-slate-100">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <!-- Custom LowFlo Droplet SVG Logo -->
+                    <div class="w-9 h-9 rounded-2xl bg-gradient-to-tr from-rose-500 to-pink-400 flex items-center justify-center shadow-sm shadow-rose-200">
+                        <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 class="font-display font-extrabold text-xl tracking-tight text-slate-900 leading-none">LowFlo</h1>
+                        <p id="live-clock-date" class="text-[11px] font-medium text-slate-500 mt-0.5 tabular-nums">Syncing date...</p>
+                    </div>
+                </div>
+
+                <!-- Header Live Exact Time & Reset Button -->
+                <div class="flex items-center gap-1.5">
+                    <div class="px-2.5 py-1 rounded-full bg-rose-50 border border-rose-100 flex items-center gap-1.5">
+                        <span class="w-1.5 h-1.5 rounded-full bg-rose-500 animate-ping"></span>
+                        <span id="live-exact-time" class="text-[11px] font-bold text-rose-700 tabular-nums tracking-tight">--:--:-- --</span>
+                    </div>
+                    <button type="button" id="btn-reset" onclick="openResetModal()" title="Reset Cycle Data" class="p-2 rounded-full text-slate-400 hover:text-rose-500 hover:bg-rose-50 active:scale-95 transition">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Scrollable Content Area -->
+        <main class="flex-1 overflow-y-auto no-scrollbar px-4 pt-3 pb-28 space-y-3.5">
+
+            <!-- 1. Cycle Status & Current Phase Hero Card -->
+            <section id="status-card" class="rounded-3xl p-4 sm:p-5 transition-all duration-300 shadow-sm border border-slate-100 bg-white">
+                <!-- Empty State (Shown only if user manually clears all data) -->
+                <div id="empty-state-content" class="hidden text-center py-3">
+                    <div class="w-12 h-12 rounded-2xl bg-rose-50 text-rose-500 flex items-center justify-center mx-auto mb-2.5">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                        </svg>
+                    </div>
+                    <h2 class="font-display font-bold text-base text-slate-800">Track Your Cycle</h2>
+                    <p class="text-xs text-slate-500 mt-1 max-w-[260px] mx-auto leading-relaxed">
+                        Select a date on the calendar below and tap the button to set it as <span class="font-semibold text-rose-600">Day 1</span> of your period.
+                    </p>
+                </div>
+
+                <!-- Active Cycle State (Shown once Day 1 is set) -->
+                <div id="active-state-content">
+                    <div class="flex items-start justify-between gap-2">
+                        <div>
+                            <div class="flex items-baseline gap-2">
+                                <h2 id="cycle-day-display" class="font-display font-extrabold text-3xl tracking-tight text-slate-900">
+                                    Day 3
+                                </h2>
+                                <span id="total-days-subtext" class="text-xs font-medium text-slate-500">
+                                    of 28-day cycle
+                                </span>
+                            </div>
+                            <!-- Exact Period Start Timestamp & Live Elapsed Ticker -->
+                            <div class="mt-1 space-y-0.5">
+                                <p id="exact-start-timestamp" class="text-[11px] font-semibold text-slate-600">
+                                    Started: Nov 30, 2026 at 7:30:00 PM
+                                </p>
+                                <p id="live-elapsed-ticker" class="text-[11px] font-bold text-rose-600 tabular-nums">
+                                    0d 00h 00m 00s elapsed
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Phase Pill Badge -->
+                        <div id="phase-badge" class="px-3 py-1.5 rounded-2xl text-xs font-bold flex items-center gap-1.5 shadow-xs shrink-0">
+                            <span id="phase-dot" class="w-2 h-2 rounded-full"></span>
+                            <span id="phase-name">Menstrual</span>
+                        </div>
+                    </div>
+
+                    <!-- Phase Description -->
+                    <p id="phase-description" class="text-xs text-slate-600 mt-2.5 leading-relaxed">
+                        Your body is shedding its uterine lining. Rest, stay hydrated, and take it easy.
+                    </p>
+
+                    <!-- 28-Day Cycle Progress Bar -->
+                    <div class="mt-3.5">
+                        <div class="flex justify-between text-[10px] font-semibold text-slate-400 mb-1.5">
+                            <span>Day 1</span>
+                            <span id="cycle-meta-info">Started Nov 30 • 7:30 PM</span>
+                            <span>Day 28</span>
+                        </div>
+                        <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden flex p-0.5 gap-0.5">
+                            <div class="h-full bg-rose-400 rounded-l-full" style="width: 17.8%" title="Menstrual (Days 1-5)"></div>
+                            <div class="h-full bg-emerald-400" style="width: 28.6%" title="Follicular (Days 6-13)"></div>
+                            <div class="h-full bg-amber-400" style="width: 10.7%" title="Ovulation (Days 14-16)"></div>
+                            <div class="h-full bg-violet-400 rounded-r-full" style="width: 42.9%" title="Luteal (Days 17-28)"></div>
+                        </div>
+                        <!-- Pointer Indicator -->
+                        <div class="relative w-full h-3 mt-0.5">
+                            <div id="cycle-progress-marker" class="absolute top-0 -translate-x-1/2 transition-all duration-300 flex flex-col items-center" style="left: 2%;">
+                                <div class="w-0 h-0 border-l-[5px] border-l-transparent border-r-[5px] border-r-transparent border-b-[6px] border-b-slate-800"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 2. Live Interactive Calendar Card -->
+            <section class="bg-white rounded-3xl p-4 shadow-sm border border-slate-100">
+                <!-- Compact Slim Day Adjuster Strip (Directly Above Month Adjuster) -->
+                <div class="flex items-center justify-between bg-slate-50 border border-slate-200/70 rounded-xl px-1.5 py-1 mb-2">
+                    <button type="button" onclick="stepSelectedDay(-1)" aria-label="Previous Day" class="flex items-center gap-0.5 px-2 py-1 rounded-lg bg-white hover:bg-slate-100 active:scale-95 text-slate-700 font-bold text-[11px] shadow-2xs border border-slate-200/60 transition">
+                        <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+                        </svg>
+                        <span>-1d</span>
+                    </button>
+
+                    <button type="button" onclick="jumpToToday()" class="flex items-center gap-1.5 px-2 py-0.5 rounded-lg hover:bg-white/80 active:scale-95 transition">
+                        <span class="text-[10px] font-medium text-slate-400">Selected:</span>
+                        <span id="selected-date-label" class="text-[11px] font-bold text-slate-800">
+                            Today
+                        </span>
+                        <span id="today-pill" class="px-1.5 py-0.5 rounded text-[9px] font-extrabold bg-rose-500 text-white tracking-wide leading-none">
+                            TODAY
+                        </span>
+                    </button>
+
+                    <button type="button" onclick="stepSelectedDay(1)" aria-label="Next Day" class="flex items-center gap-0.5 px-2 py-1 rounded-lg bg-white hover:bg-slate-100 active:scale-95 text-slate-700 font-bold text-[11px] shadow-2xs border border-slate-200/60 transition">
+                        <span>+1d</span>
+                        <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+                        </svg>
+                    </button>
+                </div>
+
+                <!-- Month Navigation Header -->
+                <div class="flex items-center justify-between mb-3 px-1">
+                    <button type="button" onclick="changeMonth(-1)" aria-label="Previous Month" class="w-8 h-8 rounded-xl bg-slate-50 hover:bg-slate-100 active:scale-95 flex items-center justify-center text-slate-600 transition">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+                        </svg>
+                    </button>
+
+                    <div class="text-center">
+                        <h3 id="calendar-month-year" class="font-display font-bold text-sm text-slate-900">
+                            December 2026
+                        </h3>
+                    </div>
+
+                    <button type="button" onclick="changeMonth(1)" aria-label="Next Month" class="w-8 h-8 rounded-xl bg-slate-50 hover:bg-slate-100 active:scale-95 flex items-center justify-center text-slate-600 transition">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+                        </svg>
+                    </button>
+                </div>
+
+                <!-- Days of Week Header -->
+                <div class="grid grid-cols-7 gap-1 text-center mb-1.5">
+                    <div class="text-[11px] font-bold text-slate-400 py-1">SUN</div>
+                    <div class="text-[11px] font-bold text-slate-400 py-1">MON</div>
+                    <div class="text-[11px] font-bold text-slate-400 py-1">TUE</div>
+                    <div class="text-[11px] font-bold text-slate-400 py-1">WED</div>
+                    <div class="text-[11px] font-bold text-slate-400 py-1">THU</div>
+                    <div class="text-[11px] font-bold text-slate-400 py-1">FRI</div>
+                    <div class="text-[11px] font-bold text-slate-400 py-1">SAT</div>
+                </div>
+
+                <!-- Dynamic Calendar Days Grid -->
+                <div id="calendar-grid" class="grid grid-cols-7 gap-1.5">
+                    <!-- Populated dynamically via JS -->
+                </div>
+
+                <!-- Compact Precision Time Adjuster (HH:MM:SS + Live Now Sync) -->
+                <div class="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-1.5 min-w-0">
+                        <svg class="w-3.5 h-3.5 text-rose-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                        <span class="text-[11px] font-bold text-slate-600 truncate">Log Time:</span>
+                    </div>
+
+                    <div class="flex items-center gap-1.5">
+                        <input id="calendar-time-input" type="time" step="1" onchange="onCalendarTimeEdited()" aria-label="Exact Hour Minute Second" class="px-2 py-1 rounded-lg bg-slate-50 border border-slate-200/90 text-[11px] font-bold text-slate-800 tabular-nums focus:outline-none focus:ring-2 focus:ring-rose-500" />
+                        <button type="button" id="btn-sync-live-time" onclick="syncTimeToLiveNow()" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 active:scale-95 text-rose-600 border border-rose-200/80 font-extrabold text-[10px] tracking-tight transition">
+                            Now
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 2.5. Live GPS Supply Finder Map (Pharmacies, Drugstores & Pad/Tampon Shops) -->
+            <section id="supply-map-section" class="bg-white rounded-3xl p-4 shadow-sm border border-slate-100 space-y-3">
+                <div class="flex items-start justify-between gap-2">
+                    <div>
+                        <div class="flex items-center gap-1.5">
+                            <span class="w-2 h-2 rounded-full bg-rose-500"></span>
+                            <h4 class="font-display font-bold text-sm text-slate-900">Nearby Pads &amp; Tampons</h4>
+                        </div>
+                        <p id="map-subtitle" class="text-[11px] text-slate-500 mt-0.5">
+                            Find pharmacies, drugstores &amp; marts near your exact GPS location
+                        </p>
+                    </div>
+                    <button type="button" id="btn-request-gps" onclick="requestPreciseLocation(true)" class="shrink-0 px-3 py-1.5 rounded-xl bg-rose-500 hover:bg-rose-600 active:scale-95 text-white font-display font-bold text-[11px] shadow-xs shadow-rose-200 flex items-center gap-1.5 transition">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 2a7 7 0 00-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 00-7-7zm0 9.5a2.5 2.5 0 110-5 2.5 2.5 0 010 5z"/>
+                        </svg>
+                        <span id="btn-request-gps-text">Locate Me</span>
+                    </button>
+                </div>
+
+                <!-- Interactive Map Container -->
+                <div class="relative w-full h-56 rounded-2xl overflow-hidden border border-slate-200 bg-slate-900">
+                    <div id="supplies-map" class="w-full h-full z-0"></div>
+
+                    <!-- Permission / Initial Prompt Overlay -->
+                    <div id="map-permission-overlay" class="absolute inset-0 z-10 bg-slate-900/85 backdrop-blur-xs flex flex-col items-center justify-center p-4 text-center">
+                        <div class="w-10 h-10 rounded-2xl bg-rose-500/20 border border-rose-400/40 text-rose-400 flex items-center justify-center mb-2">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+                            </svg>
+                        </div>
+                        <p class="font-display font-bold text-xs text-white">Enable Precise GPS Location</p>
+                        <p class="text-[11px] text-slate-300 mt-1 max-w-[240px] leading-snug">
+                            Grant permission to locate nearby pharmacies, chemists &amp; shops stocking pads and tampons.
+                        </p>
+                        <button type="button" onclick="requestPreciseLocation(true)" class="mt-3 px-4 py-2 rounded-xl bg-gradient-to-r from-rose-500 to-pink-600 hover:from-rose-600 hover:to-pink-700 active:scale-95 text-white font-display font-bold text-xs shadow-md transition">
+                            Share Precise Location
+                        </button>
+                    </div>
+
+                    <!-- Loading Spinner Pill on Map -->
+                    <div id="map-loading-pill" class="hidden absolute top-2.5 left-1/2 -translate-x-1/2 z-20 px-3 py-1 rounded-full bg-slate-900/90 text-white text-[10px] font-bold flex items-center gap-1.5 shadow-md border border-slate-700">
+                        <span class="w-2 h-2 rounded-full bg-rose-400 animate-ping"></span>
+                        <span id="map-loading-text">Scanning nearby pharmacies...</span>
+                    </div>
+                </div>
+
+                <!-- Manual Area Search Fallback (Shown if GPS denied/blocked or user wants to search another area) -->
+                <div id="manual-location-bar" class="hidden bg-slate-50 rounded-2xl p-2.5 border border-slate-200/80 space-y-1.5">
+                    <div class="flex items-center justify-between">
+                        <span id="gps-error-hint" class="text-[10px] font-semibold text-amber-700">GPS unavailable — enter area or neighborhood:</span>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <input id="manual-area-input" type="text" placeholder="e.g. Downtown Dubai, Marina..." class="flex-1 px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-rose-500" />
+                        <button type="button" onclick="searchManualArea()" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 active:scale-95 text-white font-bold text-[11px] transition">
+                            Search
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Category Filter Chips -->
+                <div id="supply-filter-bar" class="hidden flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+                    <button type="button" data-filter="all" onclick="setSupplyFilter('all')" class="supply-filter-chip px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-900 text-white transition">
+                        All (<span id="count-all">0</span>)
+                    </button>
+                    <button type="button" data-filter="pharmacy" onclick="setSupplyFilter('pharmacy')" class="supply-filter-chip px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600 hover:bg-rose-50 transition">
+                        Pharmacies (<span id="count-pharmacy">0</span>)
+                    </button>
+                    <button type="button" data-filter="drugstore" onclick="setSupplyFilter('drugstore')" class="supply-filter-chip px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600 hover:bg-violet-50 transition">
+                        Chemists (<span id="count-drugstore">0</span>)
+                    </button>
+                    <button type="button" data-filter="market" onclick="setSupplyFilter('market')" class="supply-filter-chip px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600 hover:bg-emerald-50 transition">
+                        Supermarkets (<span id="count-market">0</span>)
+                    </button>
+                </div>
+
+                <!-- Distance-Sorted Nearby Supply Shops List -->
+                <div id="nearby-shops-list" class="space-y-2 max-h-60 overflow-y-auto no-scrollbar">
+                    <!-- Populated dynamically after GPS scan -->
+                </div>
+            </section>
+
+            <!-- 2.8. Saved Cycles History Card (Persistent Multi-Cycle Log) -->
+            <section class="bg-white rounded-3xl p-4 shadow-sm border border-slate-100 space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                    <div>
+                        <div class="flex items-center gap-1.5">
+                            <h4 class="font-display font-bold text-sm text-slate-900">Saved Cycles History</h4>
+                            <span id="saved-cycles-count" class="px-2 py-0.5 rounded-full bg-rose-50 text-rose-600 font-extrabold text-[10px] tabular-nums">
+                                1
+                            </span>
+                        </div>
+                        <p class="text-[11px] text-slate-500 mt-0.5">All logged Day 1 timestamps &amp; cycle lengths</p>
+                    </div>
+                    <button type="button" onclick="openAddPastCycleModal()" class="shrink-0 px-2.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 active:scale-95 text-white font-display font-bold text-[11px] flex items-center gap-1 transition">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+                        </svg>
+                        <span>Log Past Cycle</span>
+                    </button>
+                </div>
+
+                <div id="cycles-history-list" class="space-y-2">
+                    <!-- Populated dynamically from localStorage lowflo_cycles_v2 -->
+                </div>
+            </section>
+
+            <!-- 3. Cycle Phases Guide / Legend -->
+            <section class="bg-white rounded-3xl p-4 shadow-sm border border-slate-100">
+                <h4 class="font-display font-bold text-xs uppercase tracking-wider text-slate-400 mb-3 px-1">
+                    Cycle Phases Guide
+                </h4>
+                <div class="grid grid-cols-2 gap-2">
+                    <!-- Menstrual -->
+                    <div class="p-2.5 rounded-2xl bg-rose-50/70 border border-rose-100 flex items-center gap-2.5">
+                        <span class="w-3 h-3 rounded-full bg-rose-500 shrink-0"></span>
+                        <div>
+                            <div class="text-xs font-bold text-rose-950">Menstrual</div>
+                            <div class="text-[11px] font-medium text-rose-600">Days 1 – 5</div>
+                        </div>
+                    </div>
+                    <!-- Follicular -->
+                    <div class="p-2.5 rounded-2xl bg-emerald-50/70 border border-emerald-100 flex items-center gap-2.5">
+                        <span class="w-3 h-3 rounded-full bg-emerald-500 shrink-0"></span>
+                        <div>
+                            <div class="text-xs font-bold text-emerald-950">Follicular</div>
+                            <div class="text-[11px] font-medium text-emerald-600">Days 6 – 13</div>
+                        </div>
+                    </div>
+                    <!-- Ovulation -->
+                    <div class="p-2.5 rounded-2xl bg-amber-50/70 border border-amber-100 flex items-center gap-2.5">
+                        <span class="w-3 h-3 rounded-full bg-amber-500 shrink-0"></span>
+                        <div>
+                            <div class="text-xs font-bold text-amber-950">Ovulation</div>
+                            <div class="text-[11px] font-medium text-amber-600">Days 14 – 16</div>
+                        </div>
+                    </div>
+                    <!-- Luteal -->
+                    <div class="p-2.5 rounded-2xl bg-violet-50/70 border border-violet-100 flex items-center gap-2.5">
+                        <span class="w-3 h-3 rounded-full bg-violet-500 shrink-0"></span>
+                        <div>
+                            <div class="text-xs font-bold text-violet-950">Luteal</div>
+                            <div class="text-[11px] font-medium text-violet-600">Days 17 – 28</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+
+        <!-- Fixed Bottom Action Dock (Conditional Visibility + Day 26+ Pulsing + Backdate Mode) -->
+        <div id="bottom-action-dock" class="absolute bottom-0 inset-x-0 p-4 bg-gradient-to-t from-[#FAFAFC] via-[#FAFAFC] to-transparent pt-6 z-20">
+            <!-- Primary 'Set as Period Day 1' Button (Shown after Day 17, when no cycle is set, or in Correction/Backdate mode) -->
+            <div id="cta-button-wrapper" class="space-y-1.5">
+                <button type="button" id="btn-set-day-one" onclick="openConfirmDayOneModal()" class="w-full py-4 px-5 rounded-2xl bg-gradient-to-r from-rose-500 to-pink-600 hover:from-rose-600 hover:to-pink-700 active:scale-[0.98] text-white font-display font-bold text-sm shadow-lg shadow-rose-500/25 flex items-center justify-center gap-2.5 transition-all cursor-pointer">
+                    <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+                    </svg>
+                    <span id="btn-set-day-one-text">Set Today as Period Day 1</span>
+                </button>
+                <div id="correction-exit-row" class="hidden text-center">
+                    <button type="button" onclick="toggleCorrectionMode(false)" class="text-[11px] font-semibold text-slate-400 hover:text-slate-600 py-0.5 transition">
+                        Done fixing date • Hide button
+                    </button>
+                </div>
+            </div>
+
+            <!-- Calm Mid-Cycle Guard Pill (Shown during Days 1–17 unless Correction/Backdate mode is active) -->
+            <div id="mid-cycle-guard" class="hidden bg-white/95 backdrop-blur-md border border-slate-200/90 rounded-2xl px-4 py-3 shadow-sm flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2 min-w-0">
+                    <span class="w-2 h-2 rounded-full bg-rose-500 shrink-0"></span>
+                    <p id="mid-cycle-guard-text" class="text-[11px] font-semibold text-slate-600 truncate">
+                        Day 3 active • New cycle unlocks after Day 17
+                    </p>
+                </div>
+                <button type="button" onclick="toggleCorrectionMode(true)" class="shrink-0 px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-rose-50 text-slate-700 hover:text-rose-600 font-bold text-[11px] transition active:scale-95">
+                    Fix / Backdate
+                </button>
+            </div>
+        </div>
+
+        <!-- Toast Notification Banner -->
+        <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 transform -translate-y-2">
+            <div class="bg-slate-900 text-white px-4 py-2.5 rounded-full shadow-xl text-xs font-semibold flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-rose-400"></span>
+                <span id="toast-message">Period Day 1 updated!</span>
+            </div>
+        </div>
+
+        <!-- Mandatory Confirmation Modal Before Setting Any Day 1 -->
+        <div id="confirm-day-one-modal" class="hidden absolute inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-5">
+            <div class="bg-white rounded-3xl p-5 w-full max-w-[340px] shadow-2xl border border-slate-100">
+                <div class="flex items-center gap-3 mb-3">
+                    <div class="w-11 h-11 rounded-2xl bg-rose-50 text-rose-500 flex items-center justify-center shrink-0">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h3 class="font-display font-bold text-base text-slate-900 leading-tight">Confirm Period Day 1?</h3>
+                        <p class="text-[11px] text-slate-500 mt-0.5">Verify exact date &amp; time before saving</p>
+                    </div>
+                </div>
+
+                <!-- Summary Box of New vs Previous Day 1 -->
+                <div class="bg-slate-50 rounded-2xl p-3.5 border border-slate-200/70 space-y-2.5 text-left">
+                    <div>
+                        <div class="text-[10px] font-bold uppercase tracking-wider text-rose-500">New Period Day 1 Date</div>
+                        <div id="confirm-new-date-text" class="font-display font-extrabold text-sm text-slate-900 mt-0.5">
+                            Wed, Dec 2, 2026
+                        </div>
+                    </div>
+
+                    <div class="pt-2 border-t border-slate-200/70">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Exact Time (Hr : Min : Sec)</span>
+                            <button type="button" onclick="syncTimeToLiveNow()" class="text-[10px] font-bold text-rose-600 hover:underline">
+                                Use Live Now
+                            </button>
+                        </div>
+                        <div class="mt-1.5 flex items-center gap-2">
+                            <input id="confirm-time-input" type="time" step="1" onchange="onModalTimeEdited()" class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-900 tabular-nums focus:outline-none focus:ring-2 focus:ring-rose-500" />
+                        </div>
+                        <div id="confirm-exact-preview" class="text-[11px] font-semibold text-rose-600 mt-1 tabular-nums">
+                            Recording: Dec 2, 2026 at 9:20:00 PM
+                        </div>
+                    </div>
+
+                    <div class="pt-2 border-t border-slate-200/70">
+                        <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Replaces Previous Day 1</div>
+                        <div id="confirm-prev-ts-text" class="text-[11px] font-medium text-slate-600 mt-0.5">
+                            Nov 30, 2026 at 7:30:00 PM
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2.5 mt-4">
+                    <button type="button" onclick="closeConfirmDayOneModal()" class="py-3 px-4 rounded-2xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-700 font-display font-bold text-xs transition">
+                        Cancel
+                    </button>
+                    <button type="button" onclick="confirmAndCommitDayOne()" class="py-3 px-4 rounded-2xl bg-gradient-to-r from-rose-500 to-pink-600 hover:from-rose-600 hover:to-pink-700 active:scale-95 text-white font-display font-bold text-xs shadow-md shadow-rose-500/25 transition">
+                        Yes, Confirm Day 1
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Add / Log Past Cycle Modal (So user can enter recent cycle history anytime) -->
+        <div id="add-past-cycle-modal" class="hidden absolute inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-5">
+            <div class="bg-white rounded-3xl p-5 w-full max-w-[340px] shadow-2xl border border-slate-100">
+                <div class="flex items-center gap-3 mb-3">
+                    <div class="w-10 h-10 rounded-2xl bg-rose-50 text-rose-500 flex items-center justify-center shrink-0">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h3 class="font-display font-bold text-base text-slate-900 leading-tight">Log Past Period Start</h3>
+                        <p class="text-[11px] text-slate-500 mt-0.5">Add any previous cycle to your saved history</p>
+                    </div>
+                </div>
+
+                <div class="bg-slate-50 rounded-2xl p-3.5 border border-slate-200/70 space-y-3">
+                    <div>
+                        <label for="past-cycle-date-input" class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Period Day 1 Date</label>
+                        <input id="past-cycle-date-input" type="date" class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-rose-500" />
+                    </div>
+                    <div>
+                        <label for="past-cycle-time-input" class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Exact Time (Hr : Min : Sec)</label>
+                        <input id="past-cycle-time-input" type="time" step="1" value="12:00:00" class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-900 tabular-nums focus:outline-none focus:ring-2 focus:ring-rose-500" />
+                    </div>
+                    <div>
+                        <label for="past-cycle-note-input" class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Optional Note</label>
+                        <input id="past-cycle-note-input" type="text" placeholder="e.g. Heavy Day 1, evening start..." class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-rose-500" />
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2.5 mt-4">
+                    <button type="button" onclick="closeAddPastCycleModal()" class="py-3 px-4 rounded-2xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-700 font-display font-bold text-xs transition">
+                        Cancel
+                    </button>
+                    <button type="button" onclick="savePastCycleEntry()" class="py-3 px-4 rounded-2xl bg-gradient-to-r from-rose-500 to-pink-600 hover:from-rose-600 hover:to-pink-700 active:scale-95 text-white font-display font-bold text-xs shadow-md shadow-rose-500/25 transition">
+                        Save Cycle
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Custom Confirmation Modal for Resetting Data -->
+        <div id="reset-modal" class="hidden absolute inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-5">
+            <div class="bg-white rounded-3xl p-6 w-full max-w-[320px] shadow-2xl border border-slate-100 text-center">
+                <div class="w-12 h-12 rounded-2xl bg-rose-50 text-rose-500 flex items-center justify-center mx-auto mb-3">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                </div>
+                <h3 class="font-display font-bold text-base text-slate-900">Cycle Start Options</h3>
+                <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">
+                    Restore the default start timestamp (<span class="font-semibold text-slate-700">Nov 30, 2026 at 7:30:00 PM</span>) or clear all cycle data.
+                </p>
+                <div class="flex flex-col gap-2 mt-5">
+                    <button type="button" onclick="restoreDefaultNov30()" class="w-full py-2.5 px-4 rounded-xl bg-rose-500 hover:bg-rose-600 text-white font-semibold text-xs shadow-sm shadow-rose-200 transition">
+                        Reset to Nov 30, 7:30:00 PM
+                    </button>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button type="button" onclick="closeResetModal()" class="py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs transition">
+                            Cancel
+                        </button>
+                        <button type="button" onclick="confirmResetData()" class="py-2.5 px-4 rounded-xl bg-slate-50 hover:bg-rose-50 text-rose-600 border border-slate-200 font-semibold text-xs transition">
+                            Clear All
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        /**
+         * LowFlo — Live Mobile Period & Cycle Tracker + Multi-Cycle History + Live GPS Supply Map
+         * Complete, clean, self-contained initialization & state engine.
+         */
+
+        const CYCLES_STORAGE_KEY = 'lowflo_cycles_v2';
+        const LEGACY_STORAGE_KEY = 'lowflo_period_start_timestamp_v2';
+        const CYCLE_LENGTH = 28;
+        const MS_PER_DAY = 1000 * 60 * 60 * 24;
+
+        /**
+         * Default Pre-Loaded Start Timestamp: November 30, 2026 at 7:30:00 PM (19:30:00)
+         */
+        function getDefaultStartTimestamp() {
+            return new Date(2026, 10, 30, 19, 30, 0, 0);
+        }
+
+        /**
+         * Returns a Date object set to 00:00:00.000 local time for today
+         */
+        function getNormalizedToday() {
+            const now = new Date();
+            return new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        }
+
+        /**
+         * Normalizes any Date object to 00:00:00.000 local calendar day
+         */
+        function normalizeDateOnly(date) {
+            return new Date(date.getFullYear(), date.getMonth(), date.getDate());
+        }
+
+        /**
+         * Generates a unique ID for each saved cycle entry
+         */
+        function generateCycleId() {
+            return 'cyc_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6);
+        }
+
+        /**
+         * Loads saved cycles array from localStorage (migrating any legacy single-cycle entry)
+         * Sorted chronologically descending (newest startISO first).
+         */
+        function loadSavedCycles() {
+            try {
+                const rawList = localStorage.getItem(CYCLES_STORAGE_KEY);
+                if (rawList === 'CLEARED') return [];
+                if (rawList) {
+                    const parsed = JSON.parse(rawList);
+                    if (Array.isArray(parsed)) {
+                        const valid = parsed
+                            .filter(item => item && item.startISO && !Number.isNaN(new Date(item.startISO).getTime()))
+                            .sort((a, b) => new Date(b.startISO).getTime() - new Date(a.startISO).getTime());
+                        if (valid.length > 0) return valid;
+                    }
+                }
+                // Check legacy single-timestamp storage for migration
+                const legacyRaw = localStorage.getItem(LEGACY_STORAGE_KEY);
+                if (legacyRaw === 'CLEARED') return [];
+                if (legacyRaw) {
+                    const legacyDate = new Date(legacyRaw);
+                    if (!Number.isNaN(legacyDate.getTime())) {
+                        const migrated = [{
+                            id: generateCycleId(),
+                            startISO: legacyDate.toISOString(),
+                            note: 'Logged cycle'
+                        }];
+                        saveCyclesList(migrated);
+                        return migrated;
+                    }
+                }
+            } catch (err) {
+                console.warn('LocalStorage cycles read fallback:', err);
+            }
+
+            // Seed default cycle: Nov 30, 2026 at 7:30:00 PM
+            const seeded = [{
+                id: 'cyc_default_nov30',
+                startISO: getDefaultStartTimestamp().toISOString(),
+                note: 'Current cycle'
+            }];
+            saveCyclesList(seeded);
+            return seeded;
+        }
+
+        /**
+         * Saves full cycles array to localStorage (newest first)
+         */
+        function saveCyclesList(cyclesArr) {
+            try {
+                if (!cyclesArr || cyclesArr.length === 0) {
+                    localStorage.setItem(CYCLES_STORAGE_KEY, 'CLEARED');
+                } else {
+                    const sorted = [...cyclesArr].sort(
+                        (a, b) => new Date(b.startISO).getTime() - new Date(a.startISO).getTime()
+                    );
+                    localStorage.setItem(CYCLES_STORAGE_KEY, JSON.stringify(sorted));
+                }
+            } catch (err) {
+                console.warn('LocalStorage cycles write fallback:', err);
+            }
+        }
+
+        // Global Application State
+        let realToday = getNormalizedToday();
+        let viewYear = realToday.getFullYear();
+        let viewMonth = realToday.getMonth();
+        let selectedDate = new Date(realToday);
+        let savedCycles = loadSavedCycles();
+        let periodStartTimestamp = savedCycles.length > 0 ? new Date(savedCycles[0].startISO) : null;
+        let isCorrectionMode = false;
+        let isConfirmModalOpen = false;
+        let isCustomTimeSelected = false;
+        let toastTimer = null;
+
+        // Supply Map State
+        let supplyMap = null;
+        let userMarker = null;
+        let userAccuracyCircle = null;
+        let shopMarkersLayer = null;
+        let lastKnownCoords = null;
+        let nearbyShopsCache = [];
+        let activeSupplyFilter = 'all';
+
+        /**
+         * Syncs active periodStartTimestamp to the most recent saved cycle
+         */
+        function refreshActiveCycleFromHistory() {
+            savedCycles.sort((a, b) => new Date(b.startISO).getTime() - new Date(a.startISO).getTime());
+            periodStartTimestamp = savedCycles.length > 0 ? new Date(savedCycles[0].startISO) : null;
+        }
+
+        /**
+         * Formats exact timestamp including seconds: e.g. "Nov 30, 2026 at 7:30:00 PM"
+         */
+        function formatExactTimestamp(dateObj) {
+            const datePart = dateObj.toLocaleDateString('en-US', {
+                month: 'short',
+                day: 'numeric',
+                year: 'numeric'
+            });
+            const timePart = dateObj.toLocaleTimeString('en-US', {
+                hour: 'numeric',
+                minute: '2-digit',
+                second: '2-digit',
+                hour12: true
+            });
+            return `${datePart} at ${timePart}`;
+        }
+
+        /**
+         * Formats a Date's time as HH:MM:SS (24-hour) for <input type="time" step="1">
+         */
+        function toTimeInputValue(dateObj) {
+            const hh = String(dateObj.getHours()).padStart(2, '0');
+            const mm = String(dateObj.getMinutes()).padStart(2, '0');
+            const ss = String(dateObj.getSeconds()).padStart(2, '0');
+            return `${hh}:${mm}:${ss}`;
+        }
+
+        /**
+         * Checks if two Date objects fall on the exact same calendar day
+         */
+        function isSameDay(d1, d2) {
+            if (!d1 || !d2) return false;
+            return d1.getFullYear() === d2.getFullYear() &&
+                   d1.getMonth() === d2.getMonth() &&
+                   d1.getDate() === d2.getDate();
+        }
+
+        /**
+         * Finds which saved cycle governs targetDate (for multi-cycle historical calendar rendering)
+         */
+        function getCycleContextForDate(targetDate) {
+            if (!savedCycles || savedCycles.length === 0) return null;
+            const targetDay = normalizeDateOnly(targetDate);
+
+            // savedCycles is sorted newest first; find the latest cycle whose start day <= targetDay
+            for (let i = 0; i < savedCycles.length; i++) {
+                const startObj = new Date(savedCycles[i].startISO);
+                const startDay = normalizeDateOnly(startObj);
+                const diffDays = Math.round((targetDay.getTime() - startDay.getTime()) / MS_PER_DAY);
+                if (diffDays >= 0) {
+                    return {
+                        cycle: savedCycles[i],
+                        startTimestamp: startObj,
+                        dayNumber: diffDays + 1,
+                        isCurrentCycle: i === 0
+                    };
+                }
+            }
+            return null;
+        }
+
+        /**
+         * Calculates continuous cycle day number (1-based) for targetDate across saved cycles
+         */
+        function getCycleDayNumber(targetDate) {
+            const ctx = getCycleContextForDate(targetDate);
+            return ctx ? ctx.dayNumber : null;
+        }
+
+        /**
+         * Maps any cycle day number (1, 2, 3...) to its biological cycle phase metadata
+         */
+        function getCyclePhase(dayNum) {
+            const cyclePos = ((dayNum - 1) % CYCLE_LENGTH) + 1;
+
+            if (cyclePos >= 1 && cyclePos <= 5) {
+                return {
+                    name: 'Menstrual',
+                    description: 'Your body is shedding its uterine lining. Rest, stay hydrated, and take it easy.',
+                    badgeBg: 'bg-rose-100 text-rose-800',
+                    dotColor: 'bg-rose-500',
+                    cellBg: 'bg-rose-50 border-rose-200 text-rose-900',
+                    tagText: 'text-rose-600'
+                };
+            }
+            if (cyclePos >= 6 && cyclePos <= 13) {
+                return {
+                    name: 'Follicular',
+                    description: 'Estrogen rises and energy levels climb as follicles prepare for ovulation.',
+                    badgeBg: 'bg-emerald-100 text-emerald-800',
+                    dotColor: 'bg-emerald-500',
+                    cellBg: 'bg-emerald-50 border-emerald-200 text-emerald-900',
+                    tagText: 'text-emerald-600'
+                };
+            }
+            if (cyclePos >= 14 && cyclePos <= 16) {
+                return {
+                    name: 'Ovulation',
+                    description: 'Peak fertility window as an egg is released. Energy and focus are often highest.',
+                    badgeBg: 'bg-amber-100 text-amber-800',
+                    dotColor: 'bg-amber-500',
+                    cellBg: 'bg-amber-50 border-amber-200 text-amber-900',
+                    tagText: 'text-amber-600'
+                };
+            }
+            return {
+                name: 'Luteal',
+                description: 'Progesterone rises to support the second half of your cycle. Prioritize calm and self-care.',
+                badgeBg: 'bg-violet-100 text-violet-800',
+                dotColor: 'bg-violet-500',
+                cellBg: 'bg-violet-50 border-violet-200 text-violet-900',
+                tagText: 'text-violet-600'
+            };
+        }
+
+        /**
+         * Formats elapsed milliseconds into a clean live ticker: e.g. "2d 01h 50m 12s elapsed"
+         */
+        function formatElapsedDuration(ms) {
+            if (ms < 0) {
+                const absMs = Math.abs(ms);
+                const totalSec = Math.floor(absMs / 1000);
+                const days = Math.floor(totalSec / 86400);
+                const hours = Math.floor((totalSec % 86400) / 3600);
+                const mins = Math.floor((totalSec % 3600) / 60);
+                const secs = totalSec % 60;
+                return `Starts in ${days}d ${String(hours).padStart(2, '0')}h ${String(mins).padStart(2, '0')}m ${String(secs).padStart(2, '0')}s`;
+            }
+            const totalSec = Math.floor(ms / 1000);
+            const days = Math.floor(totalSec / 86400);
+            const hours = Math.floor((totalSec % 86400) / 3600);
+            const mins = Math.floor((totalSec % 3600) / 60);
+            const secs = totalSec % 60;
+            return `${days}d ${String(hours).padStart(2, '0')}h ${String(mins).padStart(2, '0')}m ${String(secs).padStart(2, '0')}s elapsed`;
+        }
+
+        /**
+         * Formats exact duration between two cycles (days, hours, minutes)
+         */
+        function formatCycleSpan(startDate, endDate) {
+            const diffMs = Math.max(0, endDate.getTime() - startDate.getTime());
+            const totalMins = Math.floor(diffMs / 60000);
+            const days = Math.floor(totalMins / 1440);
+            const hours = Math.floor((totalMins % 1440) / 60);
+            const mins = totalMins % 60;
+            return `${days}d ${hours}h ${mins}m`;
+        }
+
+        /**
+         * Updates the live header clock, elapsed ticker, time inputs, and midnight rollover
+         */
+        function updateLiveClock() {
+            const now = new Date();
+            const freshToday = getNormalizedToday();
+
+            const dateEl = document.getElementById('live-clock-date');
+            const timeEl = document.getElementById('live-exact-time');
+
+            if (dateEl) {
+                dateEl.textContent = now.toLocaleDateString('en-US', {
+                    weekday: 'short',
+                    month: 'short',
+                    day: 'numeric',
+                    year: 'numeric'
+                });
+            }
+            if (timeEl) {
+                timeEl.textContent = now.toLocaleTimeString('en-US', {
+                    hour: 'numeric',
+                    minute: '2-digit',
+                    second: '2-digit',
+                    hour12: true
+                });
+            }
+
+            // Live Elapsed Ticker for the inspected/active cycle
+            const selectedCtx = getCycleContextForDate(selectedDate);
+            const activeStart = selectedCtx ? selectedCtx.startTimestamp : periodStartTimestamp;
+            if (activeStart) {
+                const tickerEl = document.getElementById('live-elapsed-ticker');
+                if (tickerEl) {
+                    const diffMs = now.getTime() - activeStart.getTime();
+                    tickerEl.textContent = formatElapsedDuration(diffMs);
+                }
+            }
+
+            // Keep Log Time inputs synced to live second unless user manually dialed a custom time
+            if (!isCustomTimeSelected) {
+                const nowTimeVal = toTimeInputValue(now);
+                const calTimeInput = document.getElementById('calendar-time-input');
+                if (calTimeInput && document.activeElement !== calTimeInput) {
+                    calTimeInput.value = nowTimeVal;
+                }
+                if (isConfirmModalOpen) {
+                    const modalTimeInput = document.getElementById('confirm-time-input');
+                    if (modalTimeInput && document.activeElement !== modalTimeInput) {
+                        modalTimeInput.value = nowTimeVal;
+                    }
+                    updateConfirmModalPreview();
+                }
+            } else if (isConfirmModalOpen) {
+                updateConfirmModalPreview();
+            }
+
+            // Automatic Midnight Rollover
+            if (!isSameDay(freshToday, realToday)) {
+                const wasViewingToday = isSameDay(selectedDate, realToday);
+                realToday = freshToday;
+                if (wasViewingToday) {
+                    selectedDate = new Date(realToday);
+                    viewYear = realToday.getFullYear();
+                    viewMonth = realToday.getMonth();
+                }
+                renderAll();
+            }
+        }
+
+        /**
+         * Renders the Hero Status Card (Day number, phase badge, progress bar)
+         */
+        function renderStatusCard() {
+            const emptyStateEl = document.getElementById('empty-state-content');
+            const activeStateEl = document.getElementById('active-state-content');
+
+            if (!periodStartTimestamp) {
+                emptyStateEl.classList.remove('hidden');
+                activeStateEl.classList.add('hidden');
+                return;
+            }
+
+            emptyStateEl.classList.add('hidden');
+            activeStateEl.classList.remove('hidden');
+
+            const selectedCtx = getCycleContextForDate(selectedDate);
+            const todayCtx = getCycleContextForDate(realToday);
+            const activeCtx = selectedCtx || todayCtx || {
+                startTimestamp: periodStartTimestamp,
+                dayNumber: 1,
+                isCurrentCycle: true
+            };
+
+            const displayDayNum = activeCtx.dayNumber;
+            const cycleStart = activeCtx.startTimestamp;
+            const phase = getCyclePhase(displayDayNum);
+
+            document.getElementById('cycle-day-display').textContent = `Day ${displayDayNum}`;
+            document.getElementById('total-days-subtext').textContent =
+                !activeCtx.isCurrentCycle
+                    ? '(Past Cycle)'
+                    : displayDayNum > CYCLE_LENGTH
+                        ? `(Extended • +${displayDayNum - CYCLE_LENGTH}d)`
+                        : `of ${CYCLE_LENGTH}-day cycle`;
+
+            document.getElementById('exact-start-timestamp').textContent =
+                `Started: ${formatExactTimestamp(cycleStart)}`;
+
+            const badgeEl = document.getElementById('phase-badge');
+            badgeEl.className = `px-3 py-1.5 rounded-2xl text-xs font-bold flex items-center gap-1.5 shadow-xs shrink-0 ${phase.badgeBg}`;
+
+            const dotEl = document.getElementById('phase-dot');
+            dotEl.className = `w-2 h-2 rounded-full ${phase.dotColor}`;
+
+            document.getElementById('phase-name').textContent = phase.name;
+            document.getElementById('phase-description').textContent = phase.description;
+
+            const shortStartDate = cycleStart.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+            const shortStartTime = cycleStart.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
+            document.getElementById('cycle-meta-info').textContent = `Started ${shortStartDate} • ${shortStartTime}`;
+
+            const clampedDay = Math.min(Math.max(displayDayNum, 1), CYCLE_LENGTH);
+            const pct = ((clampedDay - 0.5) / CYCLE_LENGTH) * 100;
+            document.getElementById('cycle-progress-marker').style.left = `${pct}%`;
+        }
+
+        /**
+         * Renders the Interactive Monthly Calendar Grid & Day Adjuster Header
+         */
+        function renderCalendar() {
+            const monthYearEl = document.getElementById('calendar-month-year');
+            const selectedLabelEl = document.getElementById('selected-date-label');
+            const todayPillEl = document.getElementById('today-pill');
+            const gridEl = document.getElementById('calendar-grid');
+
+            const monthDate = new Date(viewYear, viewMonth, 1);
+            monthYearEl.textContent = monthDate.toLocaleDateString('en-US', {
+                month: 'long',
+                year: 'numeric'
+            });
+
+            selectedLabelEl.textContent = selectedDate.toLocaleDateString('en-US', {
+                weekday: 'short',
+                month: 'short',
+                day: 'numeric'
+            });
+
+            if (isSameDay(selectedDate, realToday)) {
+                todayPillEl.classList.remove('hidden');
+            } else {
+                todayPillEl.classList.add('hidden');
+            }
+
+            gridEl.innerHTML = '';
+
+            const firstDayOfWeek = new Date(viewYear, viewMonth, 1).getDay();
+            const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+
+            for (let i = 0; i < firstDayOfWeek; i++) {
+                const spacer = document.createElement('div');
+                spacer.className = 'h-12';
+                gridEl.appendChild(spacer);
+            }
+
+            for (let day = 1; day <= daysInMonth; day++) {
+                const cellDate = new Date(viewYear, viewMonth, day);
+                const isToday = isSameDay(cellDate, realToday);
+                const isSelected = isSameDay(cellDate, selectedDate);
+                const cycleDay = getCycleDayNumber(cellDate);
+                const phase = cycleDay !== null ? getCyclePhase(cycleDay) : null;
+
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.onclick = () => selectCalendarDate(cellDate);
+
+                let cellClasses = 'h-12 rounded-2xl flex flex-col items-center justify-center relative transition-all active:scale-95 border ';
+
+                if (isSelected) {
+                    cellClasses += 'bg-slate-900 border-slate-900 text-white shadow-md scale-[1.03] z-10 ';
+                } else if (phase) {
+                    cellClasses += `${phase.cellBg} `;
+                } else {
+                    cellClasses += 'bg-slate-50/70 border-transparent hover:bg-slate-100 text-slate-800 ';
+                }
+
+                if (isToday && !isSelected) {
+                    cellClasses += 'ring-2 ring-rose-500 ring-offset-1 ';
+                }
+
+                btn.className = cellClasses;
+
+                const numRow = document.createElement('div');
+                numRow.className = 'flex items-center gap-0.5 leading-none';
+
+                const daySpan = document.createElement('span');
+                daySpan.className = 'text-xs font-extrabold tabular-nums';
+                daySpan.textContent = day;
+                numRow.appendChild(daySpan);
+
+                if (isToday) {
+                    const dot = document.createElement('span');
+                    dot.className = `w-1.5 h-1.5 rounded-full today-dot ${isSelected ? 'bg-rose-400' : 'bg-rose-500'}`;
+                    numRow.appendChild(dot);
+                }
+
+                btn.appendChild(numRow);
+
+                if (cycleDay !== null) {
+                    const cycleTag = document.createElement('span');
+                    cycleTag.className = `text-[9px] font-bold mt-0.5 leading-none tabular-nums ${
+                        isSelected ? 'text-rose-300' : phase.tagText
+                    }`;
+                    cycleTag.textContent = cycleDay === 1 ? 'D1 ★' : `D${cycleDay}`;
+                    btn.appendChild(cycleTag);
+                }
+
+                gridEl.appendChild(btn);
+            }
+        }
+
+        /**
+         * Renders the Saved Cycles History Card with exact timestamps & cycle durations
+         */
+        function renderCyclesHistory() {
+            const listEl = document.getElementById('cycles-history-list');
+            const countBadge = document.getElementById('saved-cycles-count');
+            if (!listEl || !countBadge) return;
+
+            countBadge.textContent = savedCycles.length;
+            listEl.innerHTML = '';
+
+            if (savedCycles.length === 0) {
+                listEl.innerHTML = `
+                    <div class="text-center py-4 px-3 rounded-2xl bg-slate-50 border border-dashed border-slate-200">
+                        <p class="text-xs font-semibold text-slate-500">No cycles saved yet</p>
+                        <p class="text-[11px] text-slate-400 mt-0.5">Tap "Log Past Cycle" or set Day 1 on the calendar.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            savedCycles.forEach((cyc, idx) => {
+                const startObj = new Date(cyc.startISO);
+                const isLatest = idx === 0;
+                const newerCycleStart = idx > 0 ? new Date(savedCycles[idx - 1].startISO) : null;
+
+                const durationBadgeText = isLatest
+                    ? `Active • Day ${getCycleDayNumber(realToday) || 1}`
+                    : `Length: ${formatCycleSpan(startObj, newerCycleStart)}`;
+
+                const card = document.createElement('div');
+                card.className = `p-3 rounded-2xl border flex items-center justify-between gap-2 transition ${
+                    isLatest
+                        ? 'bg-rose-50/70 border-rose-200/90'
+                        : 'bg-slate-50/80 border-slate-200/70 hover:bg-slate-100/70'
+                }`;
+
+                const leftCol = document.createElement('button');
+                leftCol.type = 'button';
+                leftCol.onclick = () => {
+                    selectCalendarDate(startObj);
+                    showToast(`Jumped to ${startObj.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}`);
+                };
+                leftCol.className = 'text-left min-w-0 flex-1';
+
+                leftCol.innerHTML = `
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                        <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold ${
+                            isLatest ? 'bg-rose-500 text-white' : 'bg-slate-200 text-slate-700'
+                        }">
+                            ${isLatest ? 'CURRENT CYCLE' : `CYCLE #${savedCycles.length - idx}`}
+                        </span>
+                        <span class="text-[10px] font-bold ${isLatest ? 'text-rose-700' : 'text-slate-600'} tabular-nums">
+                            ${durationBadgeText}
+                        </span>
+                    </div>
+                    <div class="text-xs font-bold text-slate-900 mt-1 truncate tabular-nums">
+                        ${formatExactTimestamp(startObj)}
+                    </div>
+                    ${cyc.note ? `<div class="text-[10px] text-slate-500 truncate mt-0.5">${escapeHtml(cyc.note)}</div>` : ''}
+                `;
+
+                const deleteBtn = document.createElement('button');
+                deleteBtn.type = 'button';
+                deleteBtn.title = 'Delete saved cycle';
+                deleteBtn.onclick = () => deleteCycleEntry(cyc.id);
+                deleteBtn.className = 'p-2 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-white active:scale-95 transition shrink-0';
+                deleteBtn.innerHTML = `
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                    </svg>
+                `;
+
+                card.appendChild(leftCol);
+                card.appendChild(deleteBtn);
+                listEl.appendChild(card);
+            });
+        }
+
+        /**
+         * Controls Conditional Visibility & Day 26+ Pulsing of 'Set as Period Day 1' Button
+         */
+        function renderActionDock() {
+            const ctaWrapper = document.getElementById('cta-button-wrapper');
+            const ctaBtn = document.getElementById('btn-set-day-one');
+            const ctaBtnText = document.getElementById('btn-set-day-one-text');
+            const correctionExitRow = document.getElementById('correction-exit-row');
+            const midCycleGuard = document.getElementById('mid-cycle-guard');
+            const midCycleGuardText = document.getElementById('mid-cycle-guard-text');
+
+            const currentTodayCycleDay = getCycleDayNumber(realToday);
+            const selectedLabel = isSameDay(selectedDate, realToday)
+                ? 'Today'
+                : selectedDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+
+            ctaBtnText.textContent = `Set ${selectedLabel} as Period Day 1`;
+
+            const isAfterDay17 = currentTodayCycleDay !== null && currentTodayCycleDay > 17;
+            const shouldShowCta = currentTodayCycleDay === null || isAfterDay17 || isCorrectionMode;
+
+            if (shouldShowCta) {
+                ctaWrapper.classList.remove('hidden');
+                midCycleGuard.classList.add('hidden');
+
+                if (isCorrectionMode && currentTodayCycleDay !== null && currentTodayCycleDay <= 17) {
+                    correctionExitRow.classList.remove('hidden');
+                } else {
+                    correctionExitRow.classList.add('hidden');
+                }
+
+                if (currentTodayCycleDay !== null && currentTodayCycleDay > 25) {
+                    ctaBtn.classList.add('animate-cta-pulse');
+                } else {
+                    ctaBtn.classList.remove('animate-cta-pulse');
+                }
+            } else {
+                ctaWrapper.classList.add('hidden');
+                ctaBtn.classList.remove('animate-cta-pulse');
+                midCycleGuard.classList.remove('hidden');
+                midCycleGuardText.textContent = `Day ${currentTodayCycleDay} active • Unlocks after Day 17`;
+            }
+        }
+
+        /**
+         * Master UI Render Helper
+         */
+        function renderAll() {
+            renderStatusCard();
+            renderCalendar();
+            renderCyclesHistory();
+            renderActionDock();
+        }
+
+        /**
+         * Selects a calendar day and updates UI
+         */
+        function selectCalendarDate(dateObj) {
+            selectedDate = normalizeDateOnly(dateObj);
+            viewYear = selectedDate.getFullYear();
+            viewMonth = selectedDate.getMonth();
+            renderAll();
+        }
+
+        /**
+         * Steps selectedDate forward or backward by deltaDays (-1 or +1)
+         */
+        function stepSelectedDay(deltaDays) {
+            const next = new Date(selectedDate);
+            next.setDate(next.getDate() + deltaDays);
+            selectCalendarDate(next);
+        }
+
+        /**
+         * Changes displayed calendar month by deltaMonths (-1 or +1)
+         */
+        function changeMonth(deltaMonths) {
+            const target = new Date(viewYear, viewMonth + deltaMonths, 1);
+            viewYear = target.getFullYear();
+            viewMonth = target.getMonth();
+            renderCalendar();
+        }
+
+        /**
+         * Snaps selected date & calendar view immediately back to real-world TODAY
+         */
+        function jumpToToday() {
+            realToday = getNormalizedToday();
+            selectCalendarDate(realToday);
+            showToast('Jumped to Today');
+        }
+
+        /**
+         * Toggles Fix / Backdate unlock mode during Days 1–17
+         */
+        function toggleCorrectionMode(enable) {
+            isCorrectionMode = enable;
+            renderActionDock();
+            if (enable) {
+                showToast('Select any date to set as Day 1');
+            }
+        }
+
+        /**
+         * Builds a candidate Date combining selectedDate with HH:MM:SS from the active time input
+         */
+        function getCandidateTimestampFromInputs(source) {
+            const inputId = source === 'calendar' ? 'calendar-time-input' : 'confirm-time-input';
+            const inputEl = document.getElementById(inputId);
+            const timeVal = (inputEl && inputEl.value) ? inputEl.value : toTimeInputValue(new Date());
+            const parts = timeVal.split(':').map(Number);
+            const hours = Number.isFinite(parts[0]) ? parts[0] : 0;
+            const minutes = Number.isFinite(parts[1]) ? parts[1] : 0;
+            const seconds = Number.isFinite(parts[2]) ? parts[2] : 0;
+            return new Date(
+                selectedDate.getFullYear(),
+                selectedDate.getMonth(),
+                selectedDate.getDate(),
+                hours,
+                minutes,
+                seconds,
+                0
+            );
+        }
+
+        /**
+         * Refreshes the live preview line inside the confirmation modal
+         */
+        function updateConfirmModalPreview() {
+            const candidate = getCandidateTimestampFromInputs('modal');
+            const previewEl = document.getElementById('confirm-exact-preview');
+            if (previewEl) {
+                previewEl.textContent = `Recording: ${formatExactTimestamp(candidate)}`;
+            }
+        }
+
+        function onCalendarTimeEdited() {
+            isCustomTimeSelected = true;
+            const calVal = document.getElementById('calendar-time-input').value;
+            const modalInput = document.getElementById('confirm-time-input');
+            if (modalInput && calVal) {
+                modalInput.value = calVal;
+            }
+            updateTimeSyncBadge();
+        }
+
+        function onModalTimeEdited() {
+            isCustomTimeSelected = true;
+            const modalVal = document.getElementById('confirm-time-input').value;
+            const calInput = document.getElementById('calendar-time-input');
+            if (calInput && modalVal) {
+                calInput.value = modalVal;
+            }
+            updateTimeSyncBadge();
+            updateConfirmModalPreview();
+        }
+
+        function syncTimeToLiveNow() {
+            isCustomTimeSelected = false;
+            const nowVal = toTimeInputValue(new Date());
+            const calInput = document.getElementById('calendar-time-input');
+            const modalInput = document.getElementById('confirm-time-input');
+            if (calInput) calInput.value = nowVal;
+            if (modalInput) modalInput.value = nowVal;
+            updateTimeSyncBadge();
+            if (isConfirmModalOpen) {
+                updateConfirmModalPreview();
+            }
+            showToast('Synced to live clock time');
+        }
+
+        function updateTimeSyncBadge() {
+            const btn = document.getElementById('btn-sync-live-time');
+            if (!btn) return;
+            if (isCustomTimeSelected) {
+                btn.textContent = 'Sync Now';
+                btn.className = 'px-2 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 active:scale-95 text-amber-700 border border-amber-200 font-extrabold text-[10px] tracking-tight transition';
+            } else {
+                btn.textContent = 'Now';
+                btn.className = 'px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 active:scale-95 text-rose-600 border border-rose-200/80 font-extrabold text-[10px] tracking-tight transition';
+            }
+        }
+
+        /**
+         * Opens the mandatory Confirmation Pop-Up Modal before setting any Day 1
+         */
+        function openConfirmDayOneModal() {
+            const now = new Date();
+            isConfirmModalOpen = true;
+
+            const newDateFormatted = selectedDate.toLocaleDateString('en-US', {
+                weekday: 'short',
+                month: 'short',
+                day: 'numeric',
+                year: 'numeric'
+            });
+            document.getElementById('confirm-new-date-text').textContent = newDateFormatted;
+
+            const calTimeInput = document.getElementById('calendar-time-input');
+            const timeInput = document.getElementById('confirm-time-input');
+            timeInput.value = (isCustomTimeSelected && calTimeInput && calTimeInput.value)
+                ? calTimeInput.value
+                : toTimeInputValue(now);
+
+            const prevTextEl = document.getElementById('confirm-prev-ts-text');
+            prevTextEl.textContent = periodStartTimestamp
+                ? `${formatExactTimestamp(periodStartTimestamp)} (will be archived in History)`
+                : 'None (First cycle entry)';
+
+            updateConfirmModalPreview();
+            document.getElementById('confirm-day-one-modal').classList.remove('hidden');
+        }
+
+        function closeConfirmDayOneModal() {
+            isConfirmModalOpen = false;
+            document.getElementById('confirm-day-one-modal').classList.add('hidden');
+        }
+
+        /**
+         * Commits the confirmed date + exact hour, minute, and second into Saved Cycles History
+         */
+        function confirmAndCommitDayOne() {
+            const confirmedTimestamp = getCandidateTimestampFromInputs('modal');
+
+            // Replace if same calendar day already exists, otherwise archive previous cycle & prepend new one
+            const existingIdx = savedCycles.findIndex(c => isSameDay(new Date(c.startISO), confirmedTimestamp));
+            if (existingIdx !== -1) {
+                savedCycles[existingIdx].startISO = confirmedTimestamp.toISOString();
+            } else {
+                savedCycles.unshift({
+                    id: generateCycleId(),
+                    startISO: confirmedTimestamp.toISOString(),
+                    note: 'Logged via calendar'
+                });
+            }
+
+            refreshActiveCycleFromHistory();
+            saveCyclesList(savedCycles);
+
+            isCorrectionMode = false;
+            isCustomTimeSelected = false;
+            updateTimeSyncBadge();
+            closeConfirmDayOneModal();
+            updateLiveClock();
+            renderAll();
+
+            showToast(`Saved Day 1: ${formatExactTimestamp(periodStartTimestamp)}`);
+        }
+
+        /**
+         * Opens modal for user to manually log any past cycle entry
+         */
+        function openAddPastCycleModal() {
+            const defaultPast = new Date(realToday);
+            defaultPast.setDate(defaultPast.getDate() - 28);
+            const yyyy = defaultPast.getFullYear();
+            const mm = String(defaultPast.getMonth() + 1).padStart(2, '0');
+            const dd = String(defaultPast.getDate()).padStart(2, '0');
+
+            document.getElementById('past-cycle-date-input').value = `${yyyy}-${mm}-${dd}`;
+            document.getElementById('past-cycle-time-input').value = '12:00:00';
+            document.getElementById('past-cycle-note-input').value = '';
+            document.getElementById('add-past-cycle-modal').classList.remove('hidden');
+        }
+
+        function closeAddPastCycleModal() {
+            document.getElementById('add-past-cycle-modal').classList.add('hidden');
+        }
+
+        /**
+         * Saves a user-entered past cycle entry into persistent history
+         */
+        function savePastCycleEntry() {
+            const dateStr = document.getElementById('past-cycle-date-input').value;
+            const timeStr = document.getElementById('past-cycle-time-input').value || '12:00:00';
+            const noteStr = document.getElementById('past-cycle-note-input').value.trim();
+
+            if (!dateStr) {
+                showToast('Please select a valid date');
+                return;
+            }
+
+            const [year, month, day] = dateStr.split('-').map(Number);
+            const timeParts = timeStr.split(':').map(Number);
+            const entryDate = new Date(
+                year,
+                month - 1,
+                day,
+                timeParts[0] || 0,
+                timeParts[1] || 0,
+                timeParts[2] || 0,
+                0
+            );
+
+            savedCycles.push({
+                id: generateCycleId(),
+                startISO: entryDate.toISOString(),
+                note: noteStr || 'Past cycle entry'
+            });
+
+            refreshActiveCycleFromHistory();
+            saveCyclesList(savedCycles);
+            closeAddPastCycleModal();
+            updateLiveClock();
+            renderAll();
+            showToast(`Added cycle: ${formatExactTimestamp(entryDate)}`);
+        }
+
+        /**
+         * Deletes a specific saved cycle from history
+         */
+        function deleteCycleEntry(cycleId) {
+            savedCycles = savedCycles.filter(c => c.id !== cycleId);
+            refreshActiveCycleFromHistory();
+            saveCyclesList(savedCycles);
+            updateLiveClock();
+            renderAll();
+            showToast('Cycle entry removed');
+        }
+
+        /**
+         * Reset Modal Handlers
+         */
+        function openResetModal() {
+            document.getElementById('reset-modal').classList.remove('hidden');
+        }
+
+        function closeResetModal() {
+            document.getElementById('reset-modal').classList.add('hidden');
+        }
+
+        function restoreDefaultNov30() {
+            savedCycles = [{
+                id: 'cyc_default_nov30',
+                startISO: getDefaultStartTimestamp().toISOString(),
+                note: 'Current cycle'
+            }];
+            refreshActiveCycleFromHistory();
+            isCorrectionMode = false;
+            saveCyclesList(savedCycles);
+            closeResetModal();
+            updateLiveClock();
+            renderAll();
+            showToast('Restored Nov 30, 2026 • 7:30:00 PM');
+        }
+
+        function confirmResetData() {
+            savedCycles = [];
+            periodStartTimestamp = null;
+            isCorrectionMode = false;
+            saveCyclesList([]);
+            closeResetModal();
+            renderAll();
+            showToast('All cycle history cleared');
+        }
+
+        /**
+         * ============================================================================
+         * LIVE GPS SUPPLY FINDER MAP (PHARMACIES, DRUGSTORES & PAD/TAMPON SHOPS)
+         * ============================================================================
+         */
+
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        /**
+         * Initializes the Leaflet map instance with dark-mode tiles
+         */
+        function initSupplyMap() {
+            const mapEl = document.getElementById('supplies-map');
+            if (!mapEl || typeof L === 'undefined') return;
+
+            // Default center before permission is granted (Dubai)
+            supplyMap = L.map('supplies-map', {
+                zoomControl: false,
+                attributionControl: false
+            }).setView([25.2048, 55.2708], 13);
+
+            L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+                maxZoom: 19
+            }).addTo(supplyMap);
+
+            L.control.zoom({ position: 'bottomright' }).addTo(supplyMap);
+            shopMarkersLayer = L.layerGroup().addTo(supplyMap);
+
+            // Auto-check if browser geolocation permission is already granted
+            if (navigator.permissions && navigator.permissions.query) {
+                navigator.permissions.query({ name: 'geolocation' }).then(status => {
+                    if (status.state === 'granted') {
+                        requestPreciseLocation(false);
+                    }
+                }).catch(() => {});
+            }
+        }
+
+        /**
+         * Requests high-accuracy GPS coordinates with explicit browser permission prompt
+         */
+        function requestPreciseLocation(userInitiated) {
+            if (!navigator.geolocation) {
+                handleGpsFailure('Geolocation is not supported on this device.');
+                return;
+            }
+
+            const btnText = document.getElementById('btn-request-gps-text');
+            if (btnText) btnText.textContent = 'Locating...';
+            setMapLoading(true, 'Requesting precise GPS...');
+
+            navigator.geolocation.getCurrentPosition(
+                (pos) => {
+                    const lat = pos.coords.latitude;
+                    const lon = pos.coords.longitude;
+                    const accuracy = pos.coords.accuracy || 40;
+
+                    document.getElementById('map-permission-overlay').classList.add('hidden');
+                    document.getElementById('manual-location-bar').classList.add('hidden');
+                    if (btnText) btnText.textContent = 'Refresh GPS';
+
+                    onCoordinatesAcquired(lat, lon, accuracy, 'Your precise GPS location');
+                },
+                (err) => {
+                    if (btnText) btnText.textContent = 'Locate Me';
+                    setMapLoading(false);
+                    let reason = 'Location permission denied or blocked.';
+                    if (err.code === 2) reason = 'GPS position unavailable right now.';
+                    if (err.code === 3) reason = 'GPS request timed out.';
+                    handleGpsFailure(reason);
+                    if (userInitiated) {
+                        showToast('GPS blocked — use area search below');
+                    }
+                },
+                {
+                    enableHighAccuracy: true,
+                    timeout: 12000,
+                    maximumAge: 0
+                }
+            );
+        }
+
+        function handleGpsFailure(reasonText) {
+            const overlay = document.getElementById('map-permission-overlay');
+            if (overlay) overlay.classList.add('hidden');
+            const manualBar = document.getElementById('manual-location-bar');
+            const hint = document.getElementById('gps-error-hint');
+            if (hint) hint.textContent = `${reasonText} Search area below:`;
+            if (manualBar) manualBar.classList.remove('hidden');
+            if (supplyMap) supplyMap.invalidateSize();
+        }
+
+        /**
+         * Geocodes a manual neighborhood/area query via OpenStreetMap Nominatim as fallback
+         */
+        async function searchManualArea() {
+            const input = document.getElementById('manual-area-input');
+            const query = input ? input.value.trim() : '';
+            if (!query) {
+                showToast('Enter a neighborhood or city name');
+                return;
+            }
+
+            setMapLoading(true, `Finding "${query}"...`);
+            try {
+                const url = `https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(query)}`;
+                const res = await fetch(url, { headers: { 'Accept': 'application/json' } });
+                const data = await res.json();
+                if (data && data.length > 0) {
+                    const lat = parseFloat(data[0].lat);
+                    const lon = parseFloat(data[0].lon);
+                    const shortName = data[0].display_name.split(',')[0];
+                    onCoordinatesAcquired(lat, lon, 120, `Near ${shortName}`);
+                } else {
+                    setMapLoading(false);
+                    showToast('Area not found — try another name');
+                }
+            } catch (e) {
+                setMapLoading(false);
+                showToast('Network error searching area');
+            }
+        }
+
+        /**
+         * Centers map on user's coordinates, drops pulsing beacon, and queries nearby shops
+         */
+        function onCoordinatesAcquired(lat, lon, accuracyMeters, labelText) {
+            lastKnownCoords = { lat, lon };
+            if (!supplyMap) initSupplyMap();
+
+            supplyMap.invalidateSize();
+            supplyMap.setView([lat, lon], 15);
+
+            if (userMarker) supplyMap.removeLayer(userMarker);
+            if (userAccuracyCircle) supplyMap.removeLayer(userAccuracyCircle);
+
+            userAccuracyCircle = L.circle([lat, lon], {
+                radius: Math.min(accuracyMeters, 250),
+                color: '#f43f5e',
+                fillColor: '#f43f5e',
+                fillOpacity: 0.12,
+                weight: 1
+            }).addTo(supplyMap);
+
+            const beaconIcon = L.divIcon({
+                className: 'custom-gps-beacon',
+                html: `
+                    <div class="relative flex items-center justify-center w-6 h-6">
+                        <span class="absolute w-6 h-6 rounded-full bg-rose-500/60 gps-beacon-ring"></span>
+                        <span class="relative w-3.5 h-3.5 rounded-full bg-rose-500 border-2 border-white shadow-md"></span>
+                    </div>
+                `,
+                iconSize: [24, 24],
+                iconAnchor: [12, 12]
+            });
+
+            userMarker = L.marker([lat, lon], { icon: beaconIcon })
+                .addTo(supplyMap)
+                .bindPopup(`<div class="text-xs font-bold text-slate-900">${escapeHtml(labelText)}</div>`);
+
+            const subEl = document.getElementById('map-subtitle');
+            if (subEl) {
+                subEl.textContent = `${labelText} (${lat.toFixed(4)}, ${lon.toFixed(4)})`;
+            }
+
+            fetchNearbySupplyShops(lat, lon);
+        }
+
+        function setMapLoading(isLoading, text) {
+            const pill = document.getElementById('map-loading-pill');
+            const label = document.getElementById('map-loading-text');
+            if (!pill) return;
+            if (isLoading) {
+                if (label && text) label.textContent = text;
+                pill.classList.remove('hidden');
+            } else {
+                pill.classList.add('hidden');
+            }
+        }
+
+        /**
+         * Haversine distance in meters between two lat/lon points
+         */
+        function computeDistanceMeters(lat1, lon1, lat2, lon2) {
+            const R = 6371000;
+            const toRad = deg => (deg * Math.PI) / 180;
+            const dLat = toRad(lat2 - lat1);
+            const dLon = toRad(lon2 - lon1);
+            const a =
+                Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+                Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) *
+                Math.sin(dLon / 2) * Math.sin(dLon / 2);
+            return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+        }
+
+        function formatDistanceLabel(meters) {
+            if (meters < 1000) return `${Math.round(meters)} m away`;
+            return `${(meters / 1000).toFixed(1)} km away`;
+        }
+
+        /**
+         * Queries OpenStreetMap Overpass API for pharmacies, drugstores, chemists & supermarkets
+         * within 2.5 km where pads, tampons & feminine care supplies are sold.
+         */
+        async function fetchNearbySupplyShops(lat, lon) {
+            setMapLoading(true, 'Scanning pharmacies & pad shops...');
+
+            const radius = 2500;
+            const overpassQuery = `
+                [out:json][timeout:15];
+                (
+                  node["amenity"="pharmacy"](around:${radius},${lat},${lon});
+                  way["amenity"="pharmacy"](around:${radius},${lat},${lon});
+                  node["shop"~"^(chemist|drugstore|cosmetics|supermarket|convenience)$"](around:${radius},${lat},${lon});
+                  way["shop"~"^(chemist|drugstore|cosmetics|supermarket|convenience)$"](around:${radius},${lat},${lon});
+                );
+                out center 50;
+            `;
+
+            const endpoints = [
+                'https://overpass-api.de/api/interpreter',
+                'https://overpass.kumi.systems/api/interpreter'
+            ];
+
+            let elements = null;
+            for (const ep of endpoints) {
+                try {
+                    const response = await fetch(ep, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8' },
+                        body: 'data=' + encodeURIComponent(overpassQuery)
+                    });
+                    if (response.ok) {
+                        const json = await response.json();
+                        if (json && Array.isArray(json.elements)) {
+                            elements = json.elements;
+                            break;
+                        }
+                    }
+                } catch (err) {
+                    console.warn('Overpass endpoint fallback:', ep, err);
+                }
+            }
+
+            setMapLoading(false);
+
+            if (!elements) {
+                showToast('Could not reach map server — tap Refresh GPS');
+                return;
+            }
+
+            const parsedShops = [];
+            const seenKeys = new Set();
+
+            elements.forEach(el => {
+                const sLat = el.lat !== undefined ? el.lat : (el.center ? el.center.lat : null);
+                const sLon = el.lon !== undefined ? el.lon : (el.center ? el.center.lon : null);
+                if (sLat === null || sLon === null) return;
+
+                const tags = el.tags || {};
+                const isPharmacy = tags.amenity === 'pharmacy';
+                const shopTag = tags.shop || '';
+
+                let category = 'market';
+                let categoryLabel = 'Supermarket / Mart';
+                let supplyNote = 'Pads, Tampons & Liners';
+                let pinColor = '#10b981';
+
+                if (isPharmacy) {
+                    category = 'pharmacy';
+                    categoryLabel = 'Pharmacy';
+                    supplyNote = 'Pads, Tampons, Pain Relief & Care';
+                    pinColor = '#f43f5e';
+                } else if (shopTag === 'chemist' || shopTag === 'drugstore' || shopTag === 'cosmetics') {
+                    category = 'drugstore';
+                    categoryLabel = 'Drugstore / Chemist';
+                    supplyNote = 'Feminine Care, Pads & Tampons';
+                    pinColor = '#8b5cf6';
+                }
+
+                const name = tags.name || tags['name:en'] || tags.brand || categoryLabel;
+                const dedupKey = `${name.toLowerCase()}_${sLat.toFixed(4)}_${sLon.toFixed(4)}`;
+                if (seenKeys.has(dedupKey)) return;
+                seenKeys.add(dedupKey);
+
+                const distMeters = computeDistanceMeters(lat, lon, sLat, sLon);
+                const address = [tags['addr:street'], tags['addr:housenumber'], tags['addr:suburb']]
+                    .filter(Boolean)
+                    .join(' ');
+
+                parsedShops.push({
+                    id: el.id,
+                    name,
+                    lat: sLat,
+                    lon: sLon,
+                    category,
+                    categoryLabel,
+                    supplyNote,
+                    pinColor,
+                    distMeters,
+                    openingHours: tags.opening_hours || '',
+                    address
+                });
+            });
+
+            parsedShops.sort((a, b) => a.distMeters - b.distMeters);
+            nearbyShopsCache = parsedShops;
+            activeSupplyFilter = 'all';
+            renderNearbySupplies();
+        }
+
+        function setSupplyFilter(filterKey) {
+            activeSupplyFilter = filterKey;
+            renderNearbySupplies();
+        }
+
+        /**
+         * Renders map pins, filter counts, and distance-sorted store cards
+         */
+        function renderNearbySupplies() {
+            if (!shopMarkersLayer || !supplyMap) return;
+            shopMarkersLayer.clearLayers();
+
+            const filterBar = document.getElementById('supply-filter-bar');
+            const listEl = document.getElementById('nearby-shops-list');
+
+            const pharmacyCount = nearbyShopsCache.filter(s => s.category === 'pharmacy').length;
+            const drugstoreCount = nearbyShopsCache.filter(s => s.category === 'drugstore').length;
+            const marketCount = nearbyShopsCache.filter(s => s.category === 'market').length;
+
+            document.getElementById('count-all').textContent = nearbyShopsCache.length;
+            document.getElementById('count-pharmacy').textContent = pharmacyCount;
+            document.getElementById('count-drugstore').textContent = drugstoreCount;
+            document.getElementById('count-market').textContent = marketCount;
+
+            if (nearbyShopsCache.length > 0) {
+                filterBar.classList.remove('hidden');
+            } else {
+                filterBar.classList.add('hidden');
+            }
+
+            // Update filter chip active styling
+            document.querySelectorAll('.supply-filter-chip').forEach(chip => {
+                const isSelected = chip.getAttribute('data-filter') === activeSupplyFilter;
+                chip.className = isSelected
+                    ? 'supply-filter-chip px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-900 text-white transition shrink-0'
+                    : 'supply-filter-chip px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition shrink-0';
+            });
+
+            const filtered = activeSupplyFilter === 'all'
+                ? nearbyShopsCache
+                : nearbyShopsCache.filter(s => s.category === activeSupplyFilter);
+
+            listEl.innerHTML = '';
+
+            if (filtered.length === 0) {
+                listEl.innerHTML = `
+                    <div class="text-center py-3 px-3 rounded-2xl bg-slate-50 border border-slate-200/70">
+                        <p class="text-xs font-semibold text-slate-600">No matching shops found within 2.5 km</p>
+                        <p class="text-[11px] text-slate-400 mt-0.5">Try selecting "All" or searching a nearby area.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const markerById = {};
+
+            filtered.forEach(shop => {
+                const pinIcon = L.divIcon({
+                    className: 'supply-shop-pin',
+                    html: `
+                        <div style="background:${shop.pinColor};" class="w-6 h-6 rounded-full border-2 border-white shadow-md flex items-center justify-center text-white font-extrabold text-[10px]">
+                            ${shop.category === 'pharmacy' ? '+' : shop.category === 'drugstore' ? 'Rx' : 'S'}
+                        </div>
+                    `,
+                    iconSize: [24, 24],
+                    iconAnchor: [12, 12]
+                });
+
+                const mapsUrl = `https://www.google.com/maps/dir/?api=1&destination=${shop.lat},${shop.lon}`;
+
+                const popupHtml = `
+                    <div class="min-w-[170px]">
+                        <div class="text-[10px] font-extrabold uppercase tracking-wider" style="color:${shop.pinColor};">${escapeHtml(shop.categoryLabel)}</div>
+                        <div class="text-xs font-bold text-slate-900 mt-0.5">${escapeHtml(shop.name)}</div>
+                        <div class="text-[11px] text-slate-600 mt-0.5">${escapeHtml(shop.supplyNote)}</div>
+                        <div class="text-[11px] font-bold text-slate-800 mt-1">${formatDistanceLabel(shop.distMeters)}</div>
+                        <a href="${mapsUrl}" target="_blank" rel="noopener noreferrer" class="mt-2 inline-block w-full text-center py-1.5 px-2.5 rounded-lg bg-rose-500 text-white font-bold text-[11px] no-underline">
+                            Open Directions
+                        </a>
+                    </div>
+                `;
+
+                const marker = L.marker([shop.lat, shop.lon], { icon: pinIcon })
+                    .addTo(shopMarkersLayer)
+                    .bindPopup(popupHtml);
+
+                markerById[shop.id] = marker;
+
+                // Build Store Card below Map
+                const itemCard = document.createElement('div');
+                itemCard.className = 'p-2.5 rounded-2xl bg-slate-50 hover:bg-slate-100/80 border border-slate-200/70 flex items-center justify-between gap-2 transition';
+
+                const infoBtn = document.createElement('button');
+                infoBtn.type = 'button';
+                infoBtn.onclick = () => {
+                    supplyMap.setView([shop.lat, shop.lon], 17);
+                    marker.openPopup();
+                };
+                infoBtn.className = 'text-left min-w-0 flex-1';
+
+                const badgeClass =
+                    shop.category === 'pharmacy'
+                        ? 'bg-rose-100 text-rose-700'
+                        : shop.category === 'drugstore'
+                            ? 'bg-violet-100 text-violet-700'
+                            : 'bg-emerald-100 text-emerald-700';
+
+                infoBtn.innerHTML = `
+                    <div class="flex items-center gap-1.5">
+                        <span class="px-1.5 py-0.5 rounded text-[9px] font-extrabold ${badgeClass}">
+                            ${escapeHtml(shop.categoryLabel)}
+                        </span>
+                        <span class="text-[10px] font-bold text-slate-500 tabular-nums">
+                            ${formatDistanceLabel(shop.distMeters)}
+                        </span>
+                    </div>
+                    <div class="text-xs font-bold text-slate-900 truncate mt-1">${escapeHtml(shop.name)}</div>
+                    <div class="text-[10px] text-slate-500 truncate mt-0.5">
+                        ${escapeHtml(shop.supplyNote)}${shop.openingHours ? ` • ${escapeHtml(shop.openingHours)}` : ''}
+                    </div>
+                `;
+
+                const dirLink = document.createElement('a');
+                dirLink.href = mapsUrl;
+                dirLink.target = '_blank';
+                dirLink.rel = 'noopener noreferrer';
+                dirLink.className = 'shrink-0 px-2.5 py-1.5 rounded-xl bg-white hover:bg-rose-50 text-rose-600 border border-rose-200/80 font-bold text-[11px] shadow-2xs active:scale-95 transition';
+                dirLink.textContent = 'Directions';
+
+                itemCard.appendChild(infoBtn);
+                itemCard.appendChild(dirLink);
+                listEl.appendChild(itemCard);
+            });
+        }
+
+        /**
+         * Displays a non-blocking floating toast notification
+         */
+        function showToast(message) {
+            const toastEl = document.getElementById('toast');
+            const msgEl = document.getElementById('toast-message');
+            if (!toastEl || !msgEl) return;
+
+            msgEl.textContent = message;
+            toastEl.classList.remove('opacity-0', '-translate-y-2');
+            toastEl.classList.add('opacity-100', 'translate-y-0');
+
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toastEl.classList.remove('opacity-100', 'translate-y-0');
+                toastEl.classList.add('opacity-0', '-translate-y-2');
+            }, 2600);
+        }
+
+        /**
+         * Immediate Synchronous App Bootstrap
+         */
+        function initLowFlo() {
+            try {
+                updateLiveClock();
+                renderAll();
+                initSupplyMap();
+                setInterval(updateLiveClock, 1000);
+            } catch (error) {
+                console.error('LowFlo initialization error:', error);
+            }
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initLowFlo);
+        } else {
+            initLowFlo();
+        }
+    </script>
+</body>
+</html>
