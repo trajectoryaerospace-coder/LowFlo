@@ -101,7 +101,7 @@
                         <span id="live-exact-time" class="text-[11px] font-bold text-rose-700 dark:text-rose-300 tabular-nums tracking-tight">--:--:-- --</span>
                     </div>
 
-                    <!-- Dark / Light Mode Toggle Button -->
+                    <!-- Dark / Light Mode Toggle Button (Independent per device) -->
                     <button type="button" id="btn-theme-toggle" onclick="toggleDarkMode()" title="Toggle Dark/Light Mode" class="p-2 rounded-full text-slate-500 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 active:scale-95 transition">
                         <svg id="theme-icon-sun" class="w-4 h-4 hidden dark:block text-amber-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                             <circle cx="12" cy="12" r="5"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 1v2m0 18v2M4.22 4.22l1.42 1.42m12.72 12.72l1.42 1.42M1 12h2m18 0h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
@@ -123,7 +123,7 @@
         <!-- Main Scrollable Content Area -->
         <main class="flex-1 overflow-y-auto no-scrollbar px-4 pt-3 pb-44 space-y-3.5">
 
-            <!-- 1. Cycle Status & Current Phase Hero Card (With Expandable Detailed Body Insights) -->
+            <!-- 1. Cycle Status & Current Phase Hero Card -->
             <section id="status-card" class="rounded-3xl p-4 sm:p-5 transition-all duration-300 shadow-sm border border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-800/80">
                 <!-- Empty State -->
                 <div id="empty-state-content" class="hidden text-center py-3">
@@ -153,6 +153,9 @@
                             <div class="mt-1 space-y-0.5">
                                 <p id="exact-start-timestamp" class="text-[11px] font-semibold text-slate-600 dark:text-slate-300">
                                     Started: Nov 30, 2026 at 7:30:00 PM
+                                </p>
+                                <p id="exact-end-timestamp" class="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                                    Ended: Not set
                                 </p>
                                 <p id="live-elapsed-ticker" class="text-[11px] font-bold text-rose-600 dark:text-rose-400 tabular-nums">
                                     0d 00h 00m 00s elapsed
@@ -219,7 +222,7 @@
                 </div>
             </section>
 
-            <!-- 2. Live Interactive Calendar Card (With Line Graph View Toggle) -->
+            <!-- 2. Live Interactive Calendar Card (Independent local navigation per device) -->
             <section class="bg-white dark:bg-slate-800/80 rounded-3xl p-4 shadow-sm border border-slate-100 dark:border-slate-800">
                 <div class="flex items-center justify-between mb-2">
                     <span id="calendar-mode-title" class="font-display font-bold text-xs uppercase tracking-wider text-slate-400">Monthly Calendar View</span>
@@ -293,19 +296,33 @@
                         <!-- Populated dynamically -->
                     </div>
 
-                    <div class="mt-3 pt-2.5 border-t border-slate-100 dark:border-slate-700/60 flex items-center justify-between gap-2">
-                        <div class="flex items-center gap-1.5 min-w-0">
-                            <svg class="w-3.5 h-3.5 text-rose-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                            </svg>
-                            <span class="text-[11px] font-bold text-slate-600 dark:text-slate-300 truncate">Log Time:</span>
+                    <div class="mt-3 pt-2.5 border-t border-slate-100 dark:border-slate-700/60 space-y-2">
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-1.5 min-w-0">
+                                <svg class="w-3.5 h-3.5 text-rose-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                                </svg>
+                                <span class="text-[11px] font-bold text-slate-600 dark:text-slate-300 truncate">Start Time:</span>
+                            </div>
+                            <div class="flex items-center gap-1.5">
+                                <input id="calendar-time-input" type="time" step="1" onchange="onCalendarTimeEdited()" aria-label="Exact Hour Minute Second" class="px-2 py-1 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200/90 dark:border-slate-700 text-[11px] font-bold text-slate-800 dark:text-slate-100 tabular-nums focus:outline-none focus:ring-2 focus:ring-rose-500" />
+                                <button type="button" id="btn-sync-live-time" onclick="syncTimeToLiveNow()" class="px-2 py-1 rounded-lg bg-rose-50 dark:bg-rose-950/60 hover:bg-rose-100 dark:hover:bg-rose-900/50 active:scale-95 text-rose-600 dark:text-rose-300 border border-rose-200/80 dark:border-rose-900/60 font-extrabold text-[10px] tracking-tight transition">
+                                    Now
+                                </button>
+                            </div>
                         </div>
 
-                        <div class="flex items-center gap-1.5">
-                            <input id="calendar-time-input" type="time" step="1" onchange="onCalendarTimeEdited()" aria-label="Exact Hour Minute Second" class="px-2 py-1 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200/90 dark:border-slate-700 text-[11px] font-bold text-slate-800 dark:text-slate-100 tabular-nums focus:outline-none focus:ring-2 focus:ring-rose-500" />
-                            <button type="button" id="btn-sync-live-time" onclick="syncTimeToLiveNow()" class="px-2 py-1 rounded-lg bg-rose-50 dark:bg-rose-950/60 hover:bg-rose-100 dark:hover:bg-rose-900/50 active:scale-95 text-rose-600 dark:text-rose-300 border border-rose-200/80 dark:border-rose-900/60 font-extrabold text-[10px] tracking-tight transition">
-                                Now
-                            </button>
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-1.5 min-w-0">
+                                <svg class="w-3.5 h-3.5 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                                </svg>
+                                <span class="text-[11px] font-bold text-slate-600 dark:text-slate-300 truncate">End Time (Opt):</span>
+                            </div>
+                            <div class="flex items-center gap-1.5">
+                                <input id="calendar-end-date-input" type="date" aria-label="End Date" class="px-2 py-1 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200/90 dark:border-slate-700 text-[11px] font-bold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-rose-500" />
+                                <input id="calendar-end-time-input" type="time" step="1" aria-label="End Time" class="px-2 py-1 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200/90 dark:border-slate-700 text-[11px] font-bold text-slate-800 dark:text-slate-100 tabular-nums focus:outline-none focus:ring-2 focus:ring-rose-500" />
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -371,7 +388,7 @@
                 </div>
             </section>
 
-            <!-- 3. Live GPS Supply Finder Map (FIXED DARK MODE TILE & API URL) -->
+            <!-- 3. Live GPS Supply Finder Map -->
             <section id="supply-map-section" class="bg-white dark:bg-slate-800/80 rounded-3xl p-4 shadow-sm border border-slate-100 dark:border-slate-800 space-y-3">
                 <div class="flex items-start justify-between gap-2">
                     <div>
@@ -448,9 +465,94 @@
                 </div>
             </section>
 
+            <!-- 4. EXTRA COMPREHENSIVE COLOR-CODED BIOLOGICAL & HEALTH GUIDE -->
+            <section id="comprehensive-cycle-guide" class="bg-white dark:bg-slate-800/90 rounded-3xl p-4 sm:p-5 shadow-sm border border-slate-100 dark:border-slate-800 space-y-4">
+                <div class="border-b border-slate-100 dark:border-slate-700/70 pb-3">
+                    <div class="flex items-center justify-between">
+                        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300">
+                            Deep-Dive Cycle Intelligence
+                        </span>
+                        <span id="guide-active-phase-tag" class="text-[11px] font-bold text-rose-600 dark:text-rose-400">
+                            Active: Menstrual Phase
+                        </span>
+                    </div>
+                    <h3 class="font-display font-extrabold text-base text-slate-900 dark:text-white mt-1.5">
+                        Complete Biological &amp; Body Guide
+                    </h3>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 leading-relaxed">
+                        Everything happening inside your body right now—hormones, nervous system, physical sensations, mood shifts, and nutrition.
+                    </p>
+                </div>
+
+                <!-- Color-Coded Card 1: ROSE / CRIMSON — Hormones & Endocrinology -->
+                <div class="rounded-2xl p-3.5 bg-rose-50/80 dark:bg-rose-950/35 border border-rose-200/80 dark:border-rose-900/60 space-y-2">
+                    <div class="flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-rose-500 shrink-0"></span>
+                        <h4 class="font-display font-extrabold text-xs uppercase tracking-wider text-rose-700 dark:text-rose-300">
+                            1. Hormones &amp; Endocrine Shifts
+                        </h4>
+                    </div>
+                    <ul id="guide-hormones-list" class="space-y-1.5 text-[11px] text-rose-950 dark:text-rose-100 leading-relaxed list-disc pl-4">
+                        <!-- Dynamically updated by phase -->
+                    </ul>
+                </div>
+
+                <!-- Color-Coded Card 2: AMBER / GOLD — Physical & Uterine Changes -->
+                <div class="rounded-2xl p-3.5 bg-amber-50/80 dark:bg-amber-950/35 border border-amber-200/80 dark:border-amber-900/60 space-y-2">
+                    <div class="flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-amber-500 shrink-0"></span>
+                        <h4 class="font-display font-extrabold text-xs uppercase tracking-wider text-amber-800 dark:text-amber-300">
+                            2. Physical Sensations &amp; Body Changes
+                        </h4>
+                    </div>
+                    <ul id="guide-physical-list" class="space-y-1.5 text-[11px] text-amber-950 dark:text-amber-100 leading-relaxed list-disc pl-4">
+                        <!-- Dynamically updated by phase -->
+                    </ul>
+                </div>
+
+                <!-- Color-Coded Card 3: VIOLET / PURPLE — Brain Chemistry, Mood & Sleep -->
+                <div class="rounded-2xl p-3.5 bg-violet-50/80 dark:bg-violet-950/35 border border-violet-200/80 dark:border-violet-900/60 space-y-2">
+                    <div class="flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-violet-500 shrink-0"></span>
+                        <h4 class="font-display font-extrabold text-xs uppercase tracking-wider text-violet-800 dark:text-violet-300">
+                            3. Mood, Neurotransmitters &amp; Energy
+                        </h4>
+                    </div>
+                    <ul id="guide-mood-list" class="space-y-1.5 text-[11px] text-violet-950 dark:text-violet-100 leading-relaxed list-disc pl-4">
+                        <!-- Dynamically updated by phase -->
+                    </ul>
+                </div>
+
+                <!-- Color-Coded Card 4: EMERALD / TEAL — Nutrition, Hydration & Craving Science -->
+                <div class="rounded-2xl p-3.5 bg-emerald-50/80 dark:bg-emerald-950/35 border border-emerald-200/80 dark:border-emerald-900/60 space-y-2">
+                    <div class="flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0"></span>
+                        <h4 class="font-display font-extrabold text-xs uppercase tracking-wider text-emerald-800 dark:text-emerald-300">
+                            4. Targeted Nutrition &amp; Cramp Relief
+                        </h4>
+                    </div>
+                    <ul id="guide-nutrition-list" class="space-y-1.5 text-[11px] text-emerald-950 dark:text-emerald-100 leading-relaxed list-disc pl-4">
+                        <!-- Dynamically updated by phase -->
+                    </ul>
+                </div>
+
+                <!-- Color-Coded Card 5: SKY / CYAN — Movement, Nervous System & Warning Signs -->
+                <div class="rounded-2xl p-3.5 bg-sky-50/80 dark:bg-sky-950/35 border border-sky-200/80 dark:border-sky-900/60 space-y-2">
+                    <div class="flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-sky-500 shrink-0"></span>
+                        <h4 class="font-display font-extrabold text-xs uppercase tracking-wider text-sky-800 dark:text-sky-300">
+                            5. Movement, Sleep &amp; What To Watch For
+                        </h4>
+                    </div>
+                    <ul id="guide-movement-list" class="space-y-1.5 text-[11px] text-sky-950 dark:text-sky-100 leading-relaxed list-disc pl-4">
+                        <!-- Dynamically updated by phase -->
+                    </ul>
+                </div>
+            </section>
+
         </main>
 
-        <!-- STICKY Bottom Action Dock (Pinned so it never scrolls away) -->
+        <!-- STICKY Bottom Action Dock -->
         <div id="bottom-action-dock" class="sticky bottom-0 inset-x-0 p-4 bg-gradient-to-t from-[#FAFAFC] via-[#FAFAFC] dark:from-slate-900 dark:via-slate-900 to-transparent pt-6 z-20 transition-colors duration-300 shadow-xl border-t border-slate-200/50 dark:border-slate-800 space-y-2">
             <div id="cta-button-wrapper" class="space-y-1.5">
                 <button type="button" id="btn-set-day-one" onclick="openConfirmDayOneModal()" class="w-full py-4 px-5 rounded-2xl bg-gradient-to-r from-rose-500 to-pink-600 hover:from-rose-600 hover:to-pink-700 active:scale-[0.98] text-white font-display font-bold text-sm shadow-lg shadow-rose-500/25 flex items-center justify-center gap-2.5 transition-all cursor-pointer">
@@ -478,7 +580,7 @@
                 </button>
             </div>
 
-            <!-- "What to do?" Button: MUCH bigger around full width of screen, at least 40px high, black coloring, red text -->
+            <!-- "What to do?" Button: Full width, at least 40px high, black coloring, red text -->
             <div>
                 <a href="what.html" class="w-full h-11 px-6 rounded-2xl bg-black hover:bg-slate-900 active:scale-[0.98] text-rose-500 font-display font-extrabold text-sm shadow-md flex items-center justify-center gap-2 transition-all no-underline">
                     <svg class="w-4 h-4 text-rose-500" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
@@ -543,8 +645,8 @@
         </div>
 
         <!-- Mandatory Confirmation Modal Before Setting Any Day 1 -->
-        <div id="confirm-day-one-modal" class="hidden absolute inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-5">
-            <div class="bg-white dark:bg-slate-800 rounded-3xl p-5 w-full max-w-[340px] shadow-2xl border border-slate-100 dark:border-slate-700">
+        <div id="confirm-day-one-modal" class="hidden absolute inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+            <div class="bg-white dark:bg-slate-800 rounded-3xl p-4 sm:p-5 w-full max-w-[360px] shadow-2xl border border-slate-100 dark:border-slate-700 max-h-[90vh] overflow-y-auto no-scrollbar">
                 <div class="flex items-center gap-3 mb-3">
                     <div class="w-11 h-11 rounded-2xl bg-rose-50 dark:bg-rose-950/60 text-rose-500 flex items-center justify-center shrink-0">
                         <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
@@ -553,13 +655,13 @@
                     </div>
                     <div>
                         <h3 class="font-display font-bold text-base text-slate-900 dark:text-white leading-tight">Confirm Period Day 1?</h3>
-                        <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Verify exact date &amp; time before saving</p>
+                        <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Verify exact start &amp; end details before saving</p>
                     </div>
                 </div>
 
-                <div class="bg-slate-50 dark:bg-slate-900/60 rounded-2xl p-3.5 border border-slate-200/70 dark:border-slate-700/60 space-y-2.5 text-left">
+                <div class="bg-slate-50 dark:bg-slate-900/60 rounded-2xl p-3.5 border border-slate-200/70 dark:border-slate-700/60 space-y-3 text-left">
                     <div>
-                        <div class="text-[10px] font-bold uppercase tracking-wider text-rose-500">New Period Day 1 Date</div>
+                        <div class="text-[10px] font-bold uppercase tracking-wider text-rose-500">Period Start Date</div>
                         <div id="confirm-new-date-text" class="font-display font-extrabold text-sm text-slate-900 dark:text-white mt-0.5">
                             Wed, Dec 2, 2026
                         </div>
@@ -567,7 +669,7 @@
 
                     <div class="pt-2 border-t border-slate-200/70 dark:border-slate-800">
                         <div class="flex items-center justify-between">
-                            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Exact Time (Hr : Min : Sec)</span>
+                            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Start Time (Hr : Min : Sec)</span>
                             <button type="button" onclick="syncTimeToLiveNow()" class="text-[10px] font-bold text-rose-600 dark:text-rose-400 hover:underline">
                                 Use Live Now
                             </button>
@@ -577,6 +679,23 @@
                         </div>
                         <div id="confirm-exact-preview" class="text-[11px] font-semibold text-rose-600 dark:text-rose-400 mt-1 tabular-nums">
                             Recording: Dec 2, 2026 at 9:20:00 PM
+                        </div>
+                    </div>
+
+                    <!-- End Date & Time Manual Selection -->
+                    <div class="pt-2 border-t border-slate-200/70 dark:border-slate-800 space-y-1.5">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Period End (Optional)</span>
+                            <button type="button" onclick="clearModalEndTime()" class="text-[10px] font-bold text-slate-400 hover:text-slate-600">
+                                Clear End
+                            </button>
+                        </div>
+                        <div class="grid grid-cols-2 gap-1.5">
+                            <input id="confirm-end-date-input" type="date" onchange="updateConfirmModalPreview()" class="px-2 py-1.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-900 dark:text-white" />
+                            <input id="confirm-end-time-input" type="time" step="1" onchange="updateConfirmModalPreview()" class="px-2 py-1.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-900 dark:text-white tabular-nums" />
+                        </div>
+                        <div id="confirm-end-preview" class="text-[11px] font-medium text-slate-500 dark:text-slate-400 mt-0.5 tabular-nums">
+                            End: Not set
                         </div>
                     </div>
 
@@ -600,8 +719,8 @@
         </div>
 
         <!-- Add / Log Past Cycle Modal -->
-        <div id="add-past-cycle-modal" class="hidden absolute inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-5">
-            <div class="bg-white dark:bg-slate-800 rounded-3xl p-5 w-full max-w-[340px] shadow-2xl border border-slate-100 dark:border-slate-700">
+        <div id="add-past-cycle-modal" class="hidden absolute inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+            <div class="bg-white dark:bg-slate-800 rounded-3xl p-4 sm:p-5 w-full max-w-[360px] shadow-2xl border border-slate-100 dark:border-slate-700 max-h-[90vh] overflow-y-auto no-scrollbar">
                 <div class="flex items-center gap-3 mb-3">
                     <div class="w-10 h-10 rounded-2xl bg-rose-50 dark:bg-rose-950/60 text-rose-500 flex items-center justify-center shrink-0">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
@@ -616,14 +735,24 @@
 
                 <div class="bg-slate-50 dark:bg-slate-900/60 rounded-2xl p-3.5 border border-slate-200/70 dark:border-slate-700/60 space-y-3">
                     <div>
-                        <label for="past-cycle-date-input" class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Period Day 1 Date</label>
+                        <label for="past-cycle-date-input" class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Start Date</label>
                         <input id="past-cycle-date-input" type="date" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-rose-500" />
                     </div>
                     <div>
-                        <label for="past-cycle-time-input" class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Exact Time (Hr : Min : Sec)</label>
+                        <label for="past-cycle-time-input" class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Start Time (Hr : Min : Sec)</label>
                         <input id="past-cycle-time-input" type="time" step="1" value="12:00:00" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-900 dark:text-white tabular-nums focus:outline-none focus:ring-2 focus:ring-rose-500" />
                     </div>
-                    <div>
+
+                    <!-- Past Cycle End Date & Time -->
+                    <div class="pt-2 border-t border-slate-200/70 dark:border-slate-800 space-y-1.5">
+                        <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">End Date &amp; Time (Optional)</label>
+                        <div class="grid grid-cols-2 gap-1.5">
+                            <input id="past-cycle-end-date-input" type="date" class="px-2 py-1.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-900 dark:text-white" />
+                            <input id="past-cycle-end-time-input" type="time" step="1" class="px-2 py-1.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-900 dark:text-white tabular-nums" />
+                        </div>
+                    </div>
+
+                    <div class="pt-2 border-t border-slate-200/70 dark:border-slate-800">
                         <label for="past-cycle-note-input" class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Optional Note</label>
                         <input id="past-cycle-note-input" type="text" placeholder="e.g. Heavy Day 1, evening start..." class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-rose-500" />
                     </div>
@@ -700,10 +829,10 @@
 
     <script>
         /**
-         * LowFlo — Live Firebase Realtime Database Sync + Detailed Phase Insights + Sticky Bottom Dock + What to do? Full-Width Button
+         * LowFlo — Instant Realtime Firebase Sync Across All Devices (No manual multi-device coordination needed)
          */
 
-        const CYCLES_STORAGE_KEY = 'lowflo_cycles_firebase_live_v7';
+        const CYCLES_STORAGE_KEY = 'lowflo_cycles_firebase_live_v9';
         const CYCLE_LENGTH = 28;
         const MS_PER_DAY = 1000 * 60 * 60 * 24;
 
@@ -735,6 +864,7 @@
             return [{
                 id: 'cyc_default_nov30',
                 startISO: getDefaultStartTimestamp().toISOString(),
+                endISO: null,
                 note: 'Current cycle',
                 symptoms: []
             }];
@@ -744,19 +874,20 @@
         let realToday = getNormalizedToday();
         let viewYear = realToday.getFullYear();
         let viewMonth = realToday.getMonth();
-        let selectedDate = new Date(realToday);
-        let savedCycles = loadLocalCycles();
+        let selectedDate = new Date(realToday); // Independent per device
+        let savedCycles = loadLocalCycles(); // Instantly synced across devices
         let periodStartTimestamp = savedCycles.length > 0 ? new Date(savedCycles[0].startISO) : null;
+        let periodEndTimestamp = savedCycles.length > 0 && savedCycles[0].endISO ? new Date(savedCycles[0].endISO) : null;
         let isCorrectionMode = false;
         let isConfirmModalOpen = false;
         let isCustomTimeSelected = false;
         let toastTimer = null;
-        let isDarkMode = localStorage.getItem('lowflo_dark_mode') === 'true';
-        let isGraphViewActive = false;
-        let expandedCycleId = null;
+        let isDarkMode = localStorage.getItem('lowflo_dark_mode') === 'true'; // Independent per device
+        let isGraphViewActive = false; // Independent per device view toggle
+        let expandedCycleId = null; // Independent per device history expansion
         let lineChartInstance = null;
         let activeGraphPeriodId = null;
-        let isPhaseDetailsExpanded = false;
+        let isPhaseDetailsExpanded = false; // Independent per device
 
         let activeLogType = null;
         let selectedModalSeverity = 'medium';
@@ -770,16 +901,17 @@
 
         window.initCloudSync = function() {
             if (!window.fbDatabase || !window.fbRef || !window.fbOnValue) return;
-            const cyclesRef = window.fbRef(window.fbDatabase, 'lowflo_global_cycles');
+            const cyclesRef = window.fbRef(window.fbDatabase, 'lowflo_global_cycles_v9');
             
+            // Realtime listener: ANY action on ANY device instantly updates ALL connected devices
             window.fbOnValue(cyclesRef, (snapshot) => {
                 const cloudData = snapshot.val();
-                if (cloudData && Array.isArray(cloudData) && cloudData.length > 0) {
+                if (cloudData && Array.isArray(cloudData)) {
                     savedCycles = cloudData;
                     localStorage.setItem(CYCLES_STORAGE_KEY, JSON.stringify(savedCycles));
                     refreshActiveCycleFromHistory();
                     renderAll();
-                } else {
+                } else if (!cloudData) {
                     syncCyclesToCloud(savedCycles);
                 }
             });
@@ -789,7 +921,7 @@
             try {
                 localStorage.setItem(CYCLES_STORAGE_KEY, JSON.stringify(cyclesArr));
                 if (window.fbDatabase && window.fbRef && window.fbSet) {
-                    const cyclesRef = window.fbRef(window.fbDatabase, 'lowflo_global_cycles');
+                    const cyclesRef = window.fbRef(window.fbDatabase, 'lowflo_global_cycles_v9');
                     window.fbSet(cyclesRef, cyclesArr).catch(err => console.warn('Cloud sync write error:', err));
                 }
             } catch (err) {
@@ -800,6 +932,7 @@
         function refreshActiveCycleFromHistory() {
             savedCycles.sort((a, b) => new Date(b.startISO).getTime() - new Date(a.startISO).getTime());
             periodStartTimestamp = savedCycles.length > 0 ? new Date(savedCycles[0].startISO) : null;
+            periodEndTimestamp = savedCycles.length > 0 && savedCycles[0].endISO ? new Date(savedCycles[0].endISO) : null;
         }
 
         function applyDarkMode(dark) {
@@ -836,6 +969,13 @@
             return `${hh}:${mm}:${ss}`;
         }
 
+        function toDateInputValue(dateObj) {
+            const yyyy = dateObj.getFullYear();
+            const mm = String(dateObj.getMonth() + 1).padStart(2, '0');
+            const dd = String(dateObj.getDate()).padStart(2, '0');
+            return `${yyyy}-${mm}-${dd}`;
+        }
+
         function isSameDay(d1, d2) {
             if (!d1 || !d2) return false;
             return d1.getFullYear() === d2.getFullYear() &&
@@ -855,6 +995,7 @@
                     return {
                         cycle: savedCycles[i],
                         startTimestamp: startObj,
+                        endTimestamp: savedCycles[i].endISO ? new Date(savedCycles[i].endISO) : null,
                         dayNumber: diffDays + 1,
                         isCurrentCycle: i === 0
                     };
@@ -866,6 +1007,12 @@
         function getCycleDayNumber(targetDate) {
             const ctx = getCycleContextForDate(targetDate);
             return ctx ? ctx.dayNumber : null;
+        }
+
+        function formatCycleSpan(olderStart, newerStart) {
+            if (!olderStart || !newerStart) return '';
+            const diffDays = Math.round((normalizeDateOnly(newerStart).getTime() - normalizeDateOnly(olderStart).getTime()) / MS_PER_DAY);
+            return `${diffDays} days`;
         }
 
         function getCyclePhase(dayNum) {
@@ -881,7 +1028,34 @@
                     badgeBg: 'bg-rose-100 dark:bg-rose-950/60 text-rose-800 dark:text-rose-300',
                     dotColor: 'bg-rose-500',
                     cellBg: 'bg-rose-50 dark:bg-rose-950/40 border-rose-200 dark:border-rose-900/60 text-rose-900 dark:text-rose-200',
-                    tagText: 'text-rose-600 dark:text-rose-400'
+                    tagText: 'text-rose-600 dark:text-rose-400',
+                    deepGuide: {
+                        hormones: [
+                            '<strong>Estrogen &amp; Progesterone Crash:</strong> Both hormones sit at their absolute monthly low, signaling the brain that pregnancy did not occur.',
+                            '<strong>Prostaglandin Surge:</strong> The endometrial lining releases prostaglandins—lipid compounds that trigger rhythmic uterine muscle contractions to shed tissue.',
+                            '<strong>FSH Begins Rising:</strong> By Day 3–5, Follicle-Stimulating Hormone (FSH) gently starts climbing to recruit new ovarian follicles for the next cycle.'
+                        ],
+                        physical: [
+                            '<strong>Uterine Cramping &amp; Backache:</strong> Higher prostaglandin levels temporarily reduce blood flow to the uterus, causing dull aches or sharp lower abdominal cramps.',
+                            '<strong>Digestive Shifts:</strong> Prostaglandins also affect nearby smooth bowel muscles, frequently causing looser stools or mild bloating during Days 1–3.',
+                            '<strong>Lower Basal Body Temperature:</strong> Your resting body temperature drops by ~0.3°C–0.5°C compared to the luteal phase, making you feel cooler.'
+                        ],
+                        mood: [
+                            '<strong>Brain Hemisphere Connectivity:</strong> Communication between your left (analytical) and right (intuitive) brain hemispheres is actually highest during menstruation.',
+                            '<strong>Lower Dopamine &amp; Serotonin:</strong> Low estrogen briefly dips feel-good neurotransmitters, causing a natural desire to rest, reflect, and avoid loud social overwhelm.',
+                            '<strong>Relief from PMS Tension:</strong> Once bleeding starts, premenstrual irritability and water retention rapidly fade within 24–48 hours.'
+                        ],
+                        nutrition: [
+                            '<strong>Replenish Heme &amp; Non-Heme Iron:</strong> Blood loss depletes iron stores—eat spinach, lentils, red meat, pumpkin seeds, or pair plant iron with Vitamin C (citrus/bell peppers).',
+                            '<strong>Omega-3 Fatty Acids:</strong> Salmon, walnuts, and chia seeds actively block inflammatory prostaglandins to reduce cramp intensity.',
+                            '<strong>Magnesium &amp; Electrolytes:</strong> Dark chocolate (70%+), bananas, and warm herbal teas (ginger, chamomile, raspberry leaf) relax smooth uterine muscle spasms.'
+                        ],
+                        movement: [
+                            '<strong>Restorative Movement:</strong> Swap intense HIIT workouts for gentle walking, restorative yoga, pelvic tilts, or light stretching to boost pelvic circulation.',
+                            '<strong>Heat Therapy:</strong> Applying a heating pad (40°C / 104°F) to the lower abdomen increases local blood flow and relaxes contracted muscle fibers as effectively as mild analgesics.',
+                            '<strong>When to Check In:</strong> Seek medical advice if you soak through a pad/tampon every hour for 2+ consecutive hours, pass clots larger than a coin, or feel dizzy.'
+                        ]
+                    }
                 };
             }
             if (cyclePos >= 6 && cyclePos <= 13) {
@@ -894,7 +1068,34 @@
                     badgeBg: 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300',
                     dotColor: 'bg-emerald-500',
                     cellBg: 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-900/60 text-emerald-900 dark:text-emerald-200',
-                    tagText: 'text-emerald-600 dark:text-emerald-400'
+                    tagText: 'text-emerald-600 dark:text-emerald-400',
+                    deepGuide: {
+                        hormones: [
+                            '<strong>Rapid Estrogen Climb:</strong> Developing ovarian follicles secrete increasing estradiol, rebuilding and thickening the uterine lining (endometrium).',
+                            '<strong>Testosterone &amp; LH Prep:</strong> Subtle rises in testosterone boost motivation, drive, and physical stamina leading up to mid-cycle.',
+                            '<strong>Insulin Sensitivity Peaks:</strong> Your cells respond more efficiently to insulin during the follicular phase, giving you cleaner, steadier energy from carbs.'
+                        ],
+                        physical: [
+                            '<strong>Clearer Skin &amp; Brighter Complexion:</strong> Rising estrogen boosts collagen production, skin hydration, and suppresses excess sebum oiliness.',
+                            '<strong>Cervical Mucus Transition:</strong> Discharge shifts from dry/sticky right after your period to creamy, white, and lotion-like as estrogen rises.',
+                            '<strong>Lighter Digestion &amp; Less Bloating:</strong> Water retention disappears, leaving you feeling physically lighter, agile, and less inflamed.'
+                        ],
+                        mood: [
+                            '<strong>Serotonin &amp; Dopamine Surge:</strong> Estrogen stimulates serotonin receptors and dopamine synthesis, producing optimism, mental clarity, and curiosity.',
+                            '<strong>Peak Learning &amp; Focus:</strong> Verbal memory, problem-solving speed, and willingness to try new challenges are measurably stronger.',
+                            '<strong>Outward Social Energy:</strong> You naturally feel more outgoing, communicative, and resilient to daily stressors.'
+                        ],
+                        nutrition: [
+                            '<strong>Cruciferous Vegetables:</strong> Broccoli, kale, cauliflower, and Brussels sprouts contain DIM, helping your liver metabolize rising estrogen cleanly.',
+                            '<strong>Fermented &amp; Prebiotic Foods:</strong> Yogurt, kefir, oats, and berries nourish the gut estrobolome to keep hormone balance smooth.',
+                            '<strong>Lean Proteins &amp; Complex Carbs:</strong> Quinoa, eggs, chicken, and beans fuel muscle recovery and higher metabolic demand.'
+                        ],
+                        movement: [
+                            '<strong>Prime Window for Strength &amp; Cardio:</strong> Higher pain tolerance and faster muscle recovery make Days 6–13 ideal for progressive strength training, running, or sports.',
+                            '<strong>Skill Acquisition:</strong> Coordination and neuromuscular reaction times improve—great for learning new routines or high-focus tasks.',
+                            '<strong>Hydration Support:</strong> As metabolic output increases, drink 2–2.5L of water daily to support thicker cervical fluid and cellular energy.'
+                        ]
+                    }
                 };
             }
             if (cyclePos >= 14 && cyclePos <= 16) {
@@ -907,7 +1108,34 @@
                     badgeBg: 'bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300',
                     dotColor: 'bg-amber-500',
                     cellBg: 'bg-amber-50 dark:bg-amber-950/40 border-amber-200 dark:border-amber-900/60 text-amber-900 dark:text-amber-200',
-                    tagText: 'text-amber-600 dark:text-amber-400'
+                    tagText: 'text-amber-600 dark:text-amber-400',
+                    deepGuide: {
+                        hormones: [
+                            '<strong>Estrogen Peak &amp; LH Surge:</strong> Estradiol hits its cycle-wide maximum, triggering a massive 24–36 hour surge in Luteinizing Hormone (LH) from the pituitary gland.',
+                            '<strong>Follicle Rupture:</strong> The dominant follicle ruptures and releases a mature egg into the fallopian tube, where it remains viable for ~12–24 hours.',
+                            '<strong>Early Progesterone Shift:</strong> The empty follicle transforms into the corpus luteum and begins secreting progesterone immediately after release.'
+                        ],
+                        physical: [
+                            '<strong>Egg-White Cervical Fluid:</strong> Cervical mucus becomes clear, slippery, and stretchy (like raw egg whites) to protect and nourish sperm.',
+                            '<strong>Mittelschmerz (Ovulation Twinge):</strong> ~20% of people feel a brief, mild one-sided pelvic twinge or fullness as the follicle releases the egg.',
+                            '<strong>Thermal Shift (+0.3°C / +0.5°F):</strong> Basal body temperature dips slightly right before ovulation, then jumps upward the morning after egg release.'
+                        ],
+                        mood: [
+                            '<strong>Peak Confidence &amp; Verbal Fluency:</strong> High estrogen and testosterone sharpen verbal expression, charisma, and social magnetism.',
+                            '<strong>Heightened Sensory Perception:</strong> Sense of smell, visual acuity, and emotional empathy temporarily peak around ovulation.',
+                            '<strong>Elevated Drive &amp; Libido:</strong> Biological attraction and physical energy hit their monthly zenith.'
+                        ],
+                        nutrition: [
+                            '<strong>Antioxidant-Rich Berries &amp; Greens:</strong> Blueberries, pomegranates, and leafy greens protect delicate cellular follicles from oxidative stress.',
+                            '<strong>Zinc &amp; Vitamin E:</strong> Pumpkin seeds, almonds, avocado, and chickpeas support healthy corpus luteum formation.',
+                            '<strong>Light, Cooling Meals:</strong> Appetite may dip slightly due to high estrogen—focus on hydrating fruits, salads, and clean proteins.'
+                        ],
+                        movement: [
+                            '<strong>Peak Power &amp; Endurance Output:</strong> Cardiovascular capacity and max force output are at their highest—great for personal-best workouts.',
+                            '<strong>Joint Laxity Awareness:</strong> Peak estrogen temporarily relaxes ligaments slightly, so warm up knees and ankles thoroughly before explosive jumps or sprints.',
+                            '<strong>Protect Sleep Quality:</strong> High evening energy can tempt late nights—keep a consistent wind-down routine.'
+                        ]
+                    }
                 };
             }
             return {
@@ -919,8 +1147,55 @@
                 badgeBg: 'bg-violet-100 dark:bg-violet-950/60 text-violet-800 dark:text-violet-300',
                 dotColor: 'bg-violet-500',
                 cellBg: 'bg-violet-50 dark:bg-violet-950/40 border-violet-200 dark:border-violet-900/60 text-violet-900 dark:text-violet-200',
-                tagText: 'text-violet-600 dark:text-violet-400'
+                tagText: 'text-violet-600 dark:text-violet-400',
+                deepGuide: {
+                    hormones: [
+                        '<strong>Progesterone Dominance (Days 17–24):</strong> The corpus luteum pumps out progesterone to stabilize and enrich the uterine lining.',
+                        '<strong>Late-Luteal Hormone Withdrawal (Days 25–28):</strong> If no pregnancy occurs, the corpus luteum breaks down and both progesterone and estrogen fall sharply.',
+                        '<strong>Higher Resting Metabolic Rate:</strong> Progesterone raises your core body temperature and burns ~100–250 extra calories per day at rest.'
+                    ],
+                    physical: [
+                        '<strong>Fluid Retention &amp; Breast Tenderness:</strong> Progesterone and aldosterone fluctuations cause temporary water retention, swollen breasts, and abdominal bloating.',
+                        '<strong>Slower Gut Motility:</strong> Progesterone relaxes smooth muscle in the digestive tract, which can cause mild constipation or gas before your period.',
+                        '<strong>Increased Sebum Oiliness:</strong> Relative androgen activity rises as estrogen drops, occasionally triggering chin/jawline breakouts.'
+                    ],
+                    mood: [
+                        '<strong>GABA Calming vs. Late-Luteal Sensitivity:</strong> Early progesterone converts to allopregnanolone (calming GABA receptors), while late-luteal drops lower serotonin, causing irritability or tearfulness.',
+                        '<strong>Detail-Oriented &amp; Nesting Focus:</strong> Your brain shifts toward finishing tasks, organizing spaces, and setting stronger personal boundaries.',
+                        '<strong>Vivid Dreams &amp; Lighter Sleep:</strong> Higher core temperature slightly reduces deep REM sleep—keeping your bedroom cool (18°C / 65°F) dramatically improves rest.'
+                    ],
+                    nutrition: [
+                        '<strong>Complex Carbs Boost Serotonin:</strong> Sweet potatoes, oats, brown rice, and bananas help transport tryptophan into the brain to curb sugar cravings and stabilize mood.',
+                        '<strong>Vitamin B6 &amp; Calcium:</strong> Chickpeas, salmon, bananas, and fortified greens reduce PMS mood swings, breast soreness, and water retention.',
+                        '<strong>Cut Excess Caffeine &amp; Sodium:</strong> Too much caffeine amplifies cortisol anxiety and breast tenderness; lowering salt eases premenstrual bloating.'
+                    ],
+                    movement: [
+                        '<strong>Steady-State &amp; Moderate Strength:</strong> Shift from all-out sprints to Pilates, moderate weights, swimming, or brisk walks as heart rate runs slightly higher.',
+                        '<strong>Stress &amp; Cortisol Management:</strong> Because your nervous system is more sensitive to stress hormones in the late luteal phase, prioritize breathwork and gentle evening routines.',
+                        '<strong>Prep Supplies Early:</strong> Around Day 25–28, keep pads, tampons, and pain relief handy so Day 1 never catches you off guard.'
+                    ]
+                }
             };
+        }
+
+        function renderComprehensiveGuide(phase) {
+            if (!phase || !phase.deepGuide) return;
+            const tagEl = document.getElementById('guide-active-phase-tag');
+            if (tagEl) {
+                tagEl.textContent = `Active: ${phase.name} Phase`;
+            }
+
+            const renderBullets = (elId, items) => {
+                const ul = document.getElementById(elId);
+                if (!ul) return;
+                ul.innerHTML = items.map(item => `<li>${item}</li>`).join('');
+            };
+
+            renderBullets('guide-hormones-list', phase.deepGuide.hormones);
+            renderBullets('guide-physical-list', phase.deepGuide.physical);
+            renderBullets('guide-mood-list', phase.deepGuide.mood);
+            renderBullets('guide-nutrition-list', phase.deepGuide.nutrition);
+            renderBullets('guide-movement-list', phase.deepGuide.movement);
         }
 
         function togglePhaseDetails() {
@@ -988,10 +1263,27 @@
                 if (calTimeInput && document.activeElement !== calTimeInput) {
                     calTimeInput.value = nowTimeVal;
                 }
+                const calEndDateInput = document.getElementById('calendar-end-date-input');
+                if (calEndDateInput && !calEndDateInput.value) {
+                    calEndDateInput.value = toDateInputValue(now);
+                }
+                const calEndTimeInput = document.getElementById('calendar-end-time-input');
+                if (calEndTimeInput && !calEndTimeInput.value) {
+                    calEndTimeInput.value = nowTimeVal;
+                }
+
                 if (isConfirmModalOpen) {
                     const modalTimeInput = document.getElementById('confirm-time-input');
                     if (modalTimeInput && document.activeElement !== modalTimeInput) {
                         modalTimeInput.value = nowTimeVal;
+                    }
+                    const modalEndDate = document.getElementById('confirm-end-date-input');
+                    if (modalEndDate && !modalEndDate.value) {
+                        modalEndDate.value = toDateInputValue(selectedDate);
+                    }
+                    const modalEndTime = document.getElementById('confirm-end-time-input');
+                    if (modalEndTime && !modalEndTime.value) {
+                        modalEndTime.value = nowTimeVal;
                     }
                     updateConfirmModalPreview();
                 }
@@ -1034,10 +1326,7 @@
             }
 
             const now = new Date();
-            const yyyy = now.getFullYear();
-            const mm = String(now.getMonth() + 1).padStart(2, '0');
-            const dd = String(now.getDate()).padStart(2, '0');
-            document.getElementById('modal-log-date').value = `${yyyy}-${mm}-${dd}`;
+            document.getElementById('modal-log-date').value = toDateInputValue(now);
             document.getElementById('modal-log-time').value = toTimeInputValue(now);
 
             updateModalSeverityButtons();
@@ -1118,6 +1407,7 @@
             if (!periodStartTimestamp) {
                 emptyStateEl.classList.remove('hidden');
                 activeStateEl.classList.add('hidden');
+                renderComprehensiveGuide(getCyclePhase(1));
                 return;
             }
 
@@ -1128,12 +1418,14 @@
             const todayCtx = getCycleContextForDate(realToday);
             const activeCtx = selectedCtx || todayCtx || {
                 startTimestamp: periodStartTimestamp,
+                endTimestamp: periodEndTimestamp,
                 dayNumber: 1,
                 isCurrentCycle: true
             };
 
             const displayDayNum = activeCtx.dayNumber;
             const cycleStart = activeCtx.startTimestamp;
+            const cycleEnd = activeCtx.endTimestamp;
             const phase = getCyclePhase(displayDayNum);
 
             document.getElementById('cycle-day-display').textContent = `Day ${displayDayNum}`;
@@ -1147,6 +1439,15 @@
             document.getElementById('exact-start-timestamp').textContent =
                 `Started: ${formatExactTimestamp(cycleStart)}`;
 
+            const endEl = document.getElementById('exact-end-timestamp');
+            if (cycleEnd) {
+                endEl.textContent = `Ended: ${formatExactTimestamp(cycleEnd)}`;
+                endEl.classList.remove('hidden');
+            } else {
+                endEl.textContent = 'Ended: Not set (Ongoing)';
+                endEl.classList.remove('hidden');
+            }
+
             const badgeEl = document.getElementById('phase-badge');
             badgeEl.className = `px-3 py-1.5 rounded-2xl text-xs font-bold flex items-center gap-1.5 shadow-xs shrink-0 ${phase.badgeBg}`;
 
@@ -1156,10 +1457,13 @@
             document.getElementById('phase-name').textContent = phase.name;
             document.getElementById('phase-description').textContent = phase.description;
 
-            // Populate detailed expandable fields
+            // Populate top expandable detailed fields
             document.getElementById('detail-bio').textContent = phase.bio;
             document.getElementById('detail-mood').textContent = phase.mood;
             document.getElementById('detail-care').textContent = phase.care;
+
+            // Populate the comprehensive color-coded guide below the map
+            renderComprehensiveGuide(phase);
 
             const shortStartDate = cycleStart.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
             const shortStartTime = cycleStart.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
@@ -1409,6 +1713,7 @@
 
             savedCycles.forEach((cyc, idx) => {
                 const startObj = new Date(cyc.startISO);
+                const endObj = cyc.endISO ? new Date(cyc.endISO) : null;
                 const isLatest = idx === 0;
                 const newerCycleStart = idx > 0 ? new Date(savedCycles[idx - 1].startISO) : null;
                 const isExpanded = expandedCycleId === cyc.id;
@@ -1449,10 +1754,11 @@
                         </span>
                         ${symptomsList.length > 0 ? `<span class="px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 text-[9px] font-bold">${symptomsList.length} log(s)</span>` : ''}
                     </div>
-                    <div class="text-xs font-bold text-slate-900 dark:text-white mt-1 truncate tabular-nums flex items-center gap-1.5">
-                        <span>${formatExactTimestamp(startObj)}</span>
-                        <span class="text-[10px] text-rose-500 font-semibold">(${isExpanded ? 'Hide history ▴' : 'Expand history ▾'})</span>
+                    <div class="text-xs font-bold text-slate-900 dark:text-white mt-1 tabular-nums">
+                        <div>Start: ${formatExactTimestamp(startObj)}</div>
+                        <div class="text-[11px] font-medium text-slate-500 dark:text-slate-400 mt-0.5">End: ${endObj ? formatExactTimestamp(endObj) : 'Ongoing'}</div>
                     </div>
+                    <div class="text-[10px] text-rose-500 font-semibold mt-1">(${isExpanded ? 'Hide history ▴' : 'Expand history ▾'})</div>
                 `;
 
                 const rightActions = document.createElement('div');
@@ -1624,11 +1930,48 @@
             );
         }
 
+        function getCandidateEndTimestampFromInputs() {
+            const dateInput = document.getElementById('confirm-end-date-input');
+            const timeInput = document.getElementById('confirm-end-time-input');
+            if (!dateInput || !dateInput.value) return null;
+
+            const dateStr = dateInput.value;
+            const timeStr = (timeInput && timeInput.value) ? timeInput.value : '23:59:59';
+            const [year, month, day] = dateStr.split('-').map(Number);
+            const timeParts = timeStr.split(':').map(Number);
+
+            return new Date(
+                year,
+                (month || 1) - 1,
+                day || 1,
+                timeParts[0] || 0,
+                timeParts[1] || 0,
+                timeParts[2] || 0,
+                0
+            );
+        }
+
+        function clearModalEndTime() {
+            document.getElementById('confirm-end-date-input').value = '';
+            document.getElementById('confirm-end-time-input').value = '';
+            updateConfirmModalPreview();
+        }
+
         function updateConfirmModalPreview() {
             const candidate = getCandidateTimestampFromInputs('modal');
             const previewEl = document.getElementById('confirm-exact-preview');
             if (previewEl) {
-                previewEl.textContent = `Recording: ${formatExactTimestamp(candidate)}`;
+                previewEl.textContent = `Recording Start: ${formatExactTimestamp(candidate)}`;
+            }
+
+            const endCandidate = getCandidateEndTimestampFromInputs();
+            const endPreviewEl = document.getElementById('confirm-end-preview');
+            if (endPreviewEl) {
+                if (endCandidate) {
+                    endPreviewEl.textContent = `End: ${formatExactTimestamp(endCandidate)}`;
+                } else {
+                    endPreviewEl.textContent = 'End: Not set (Ongoing)';
+                }
             }
         }
 
@@ -1650,16 +1993,32 @@
                 calInput.value = modalVal;
             }
             updateTimeSyncBadge();
-            updateConfirmModalPreview();
+            if (isConfirmModalOpen) {
+                updateConfirmModalPreview();
+            }
         }
 
         function syncTimeToLiveNow() {
             isCustomTimeSelected = false;
-            const nowVal = toTimeInputValue(new Date());
+            const now = new Date();
+            const nowTimeVal = toTimeInputValue(now);
+            const nowDateVal = toDateInputValue(now);
+
             const calInput = document.getElementById('calendar-time-input');
             const modalInput = document.getElementById('confirm-time-input');
-            if (calInput) calInput.value = nowVal;
-            if (modalInput) modalInput.value = nowVal;
+            if (calInput) calInput.value = nowTimeVal;
+            if (modalInput) modalInput.value = nowTimeVal;
+
+            const calEndDate = document.getElementById('calendar-end-date-input');
+            const calEndTime = document.getElementById('calendar-end-time-input');
+            if (calEndDate) calEndDate.value = nowDateVal;
+            if (calEndTime) calEndTime.value = nowTimeVal;
+
+            const modalEndDate = document.getElementById('confirm-end-date-input');
+            const modalEndTime = document.getElementById('confirm-end-time-input');
+            if (modalEndDate) modalEndDate.value = nowDateVal;
+            if (modalEndTime) modalEndTime.value = nowTimeVal;
+
             updateTimeSyncBadge();
             if (isConfirmModalOpen) {
                 updateConfirmModalPreview();
@@ -1697,6 +2056,23 @@
                 ? calTimeInput.value
                 : toTimeInputValue(now);
 
+            const endDateInput = document.getElementById('confirm-end-date-input');
+            const endTimeInput = document.getElementById('confirm-end-time-input');
+            const calEndDateInput = document.getElementById('calendar-end-date-input');
+            const calEndTimeInput = document.getElementById('calendar-end-time-input');
+
+            if (calEndDateInput && calEndDateInput.value) {
+                endDateInput.value = calEndDateInput.value;
+            } else {
+                endDateInput.value = toDateInputValue(selectedDate);
+            }
+
+            if (calEndTimeInput && calEndTimeInput.value) {
+                endTimeInput.value = calEndTimeInput.value;
+            } else {
+                endTimeInput.value = toTimeInputValue(now);
+            }
+
             const prevTextEl = document.getElementById('confirm-prev-ts-text');
             prevTextEl.textContent = periodStartTimestamp
                 ? `${formatExactTimestamp(periodStartTimestamp)} (will be archived in History)`
@@ -1713,21 +2089,24 @@
 
         function confirmAndCommitDayOne() {
             const confirmedTimestamp = getCandidateTimestampFromInputs('modal');
+            const confirmedEndTimestamp = getCandidateEndTimestampFromInputs();
 
             const existingIdx = savedCycles.findIndex(c => isSameDay(new Date(c.startISO), confirmedTimestamp));
             if (existingIdx !== -1) {
                 savedCycles[existingIdx].startISO = confirmedTimestamp.toISOString();
+                savedCycles[existingIdx].endISO = confirmedEndTimestamp ? confirmedEndTimestamp.toISOString() : null;
             } else {
                 savedCycles.unshift({
                     id: generateCycleId(),
                     startISO: confirmedTimestamp.toISOString(),
+                    endISO: confirmedEndTimestamp ? confirmedEndTimestamp.toISOString() : null,
                     note: 'Logged via calendar',
                     symptoms: []
                 });
             }
 
             refreshActiveCycleFromHistory();
-            syncCyclesToCloud(savedCycles);
+            syncCyclesToCloud(savedCycles); // Instantly propagates to all other devices
 
             isCorrectionMode = false;
             isCustomTimeSelected = false;
@@ -1742,12 +2121,11 @@
         function openAddPastCycleModal() {
             const defaultPast = new Date(realToday);
             defaultPast.setDate(defaultPast.getDate() - 28);
-            const yyyy = defaultPast.getFullYear();
-            const mm = String(defaultPast.getMonth() + 1).padStart(2, '0');
-            const dd = String(defaultPast.getDate()).padStart(2, '0');
-
-            document.getElementById('past-cycle-date-input').value = `${yyyy}-${mm}-${dd}`;
+            
+            document.getElementById('past-cycle-date-input').value = toDateInputValue(defaultPast);
             document.getElementById('past-cycle-time-input').value = '12:00:00';
+            document.getElementById('past-cycle-end-date-input').value = '';
+            document.getElementById('past-cycle-end-time-input').value = '';
             document.getElementById('past-cycle-note-input').value = '';
             document.getElementById('add-past-cycle-modal').classList.remove('hidden');
         }
@@ -1759,10 +2137,12 @@
         function savePastCycleEntry() {
             const dateStr = document.getElementById('past-cycle-date-input').value;
             const timeStr = document.getElementById('past-cycle-time-input').value || '12:00:00';
+            const endDateStr = document.getElementById('past-cycle-end-date-input').value;
+            const endTimeStr = document.getElementById('past-cycle-end-time-input').value || '12:00:00';
             const noteStr = document.getElementById('past-cycle-note-input').value.trim();
 
             if (!dateStr) {
-                showToast('Please select a valid date');
+                showToast('Please select a valid start date');
                 return;
             }
 
@@ -1770,15 +2150,23 @@
             const timeParts = timeStr.split(':').map(Number);
             const entryDate = new Date(year, month - 1, day, timeParts[0] || 0, timeParts[1] || 0, timeParts[2] || 0, 0);
 
+            let endEntryDate = null;
+            if (endDateStr) {
+                const [eYear, eMonth, eDay] = endDateStr.split('-').map(Number);
+                const eTimeParts = endTimeStr.split(':').map(Number);
+                endEntryDate = new Date(eYear, eMonth - 1, eDay, eTimeParts[0] || 0, eTimeParts[1] || 0, eTimeParts[2] || 0, 0);
+            }
+
             savedCycles.push({
                 id: generateCycleId(),
                 startISO: entryDate.toISOString(),
+                endISO: endEntryDate ? endEntryDate.toISOString() : null,
                 note: noteStr || 'Past cycle entry',
                 symptoms: []
             });
 
             refreshActiveCycleFromHistory();
-            syncCyclesToCloud(savedCycles);
+            syncCyclesToCloud(savedCycles); // Instantly propagates to all other devices
             closeAddPastCycleModal();
             updateLiveClock();
             renderAll();
@@ -1788,7 +2176,7 @@
         function deleteCycleEntry(cycleId) {
             savedCycles = savedCycles.filter(c => c.id !== cycleId);
             refreshActiveCycleFromHistory();
-            syncCyclesToCloud(savedCycles);
+            syncCyclesToCloud(savedCycles); // Instantly propagates deletion across all devices
             updateLiveClock();
             renderAll();
             showToast('Cycle entry removed');
@@ -1806,6 +2194,7 @@
             savedCycles = [{
                 id: 'cyc_default_nov30',
                 startISO: getDefaultStartTimestamp().toISOString(),
+                endISO: null,
                 note: 'Current cycle',
                 symptoms: []
             }];
@@ -1821,8 +2210,9 @@
         function confirmResetData() {
             savedCycles = [];
             periodStartTimestamp = null;
+            periodEndTimestamp = null;
             isCorrectionMode = false;
-            syncCyclesToCloud([]);
+            syncCyclesToCloud([]); // Instantly propagates reset across all devices
             closeResetModal();
             renderAll();
             showToast('All cycle history cleared');
@@ -1830,7 +2220,7 @@
 
         /**
          * ============================================================================
-         * LIVE KEYLESS OPENSTREETMAP SUPPLY FINDER MAP (FIXED DARK MODE TILE & API URL)
+         * LIVE KEYLESS OPENSTREETMAP SUPPLY FINDER MAP
          * ============================================================================
          */
 
@@ -1873,7 +2263,6 @@
                 supplyMap.removeLayer(tileLayerInstance);
             }
 
-            // Fixed dark mode CartoDB tile URL with correct protocol & subdomains
             const tileUrl = isDarkMode
                 ? 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png'
                 : 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
@@ -1960,7 +2349,6 @@
         }
 
         function onCoordinatesAcquired(lat, lon, accuracyMeters, labelText) {
-            lastKnownCoords = { lat, lon };
             if (!supplyMap) initSupplyMap();
 
             supplyMap.invalidateSize();
