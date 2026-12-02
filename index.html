@@ -121,9 +121,9 @@
         </header>
 
         <!-- Main Scrollable Content Area -->
-        <main class="flex-1 overflow-y-auto no-scrollbar px-4 pt-3 pb-36 space-y-3.5">
+        <main class="flex-1 overflow-y-auto no-scrollbar px-4 pt-3 pb-44 space-y-3.5">
 
-            <!-- 1. Cycle Status & Current Phase Hero Card -->
+            <!-- 1. Cycle Status & Current Phase Hero Card (With Expandable Detailed Body Insights) -->
             <section id="status-card" class="rounded-3xl p-4 sm:p-5 transition-all duration-300 shadow-sm border border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-800/80">
                 <!-- Empty State -->
                 <div id="empty-state-content" class="hidden text-center py-3">
@@ -166,9 +166,36 @@
                         </div>
                     </div>
 
-                    <p id="phase-description" class="text-xs text-slate-600 dark:text-slate-300 mt-2.5 leading-relaxed">
-                        Your body is shedding its uterine lining. Rest, stay hydrated, and take it easy.
-                    </p>
+                    <div class="mt-2.5 space-y-2">
+                        <p id="phase-description" class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                            Your body is shedding its uterine lining. Rest, stay hydrated, and take it easy.
+                        </p>
+
+                        <!-- Expandable Detailed Insights Button & Container -->
+                        <div>
+                            <button type="button" onclick="togglePhaseDetails()" class="inline-flex items-center gap-1 text-[11px] font-bold text-rose-600 dark:text-rose-400 hover:underline">
+                                <span id="phase-toggle-text">Read detailed body &amp; mood breakdown</span>
+                                <svg id="phase-toggle-arrow" class="w-3 h-3 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+                                </svg>
+                            </button>
+
+                            <div id="phase-detailed-content" class="hidden mt-2 p-3 rounded-2xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200/80 dark:border-slate-700/60 space-y-2 text-xs text-slate-700 dark:text-slate-200">
+                                <div class="space-y-1">
+                                    <h5 class="font-display font-extrabold text-[11px] uppercase tracking-wider text-rose-600 dark:text-rose-400">Biological Changes</h5>
+                                    <p id="detail-bio" class="leading-relaxed text-[11px]">Progesterone and estrogen drop to their lowest baseline levels. This triggers the prostaglandin release that causes uterine muscle contractions (cramps).</p>
+                                </div>
+                                <div class="space-y-1">
+                                    <h5 class="font-display font-extrabold text-[11px] uppercase tracking-wider text-rose-600 dark:text-rose-400">Mood &amp; Energy Expectations</h5>
+                                    <p id="detail-mood" class="leading-relaxed text-[11px]">Energy reserves are naturally lower. You may crave quiet time, introspection, and extra sleep as your body recuperates.</p>
+                                </div>
+                                <div class="space-y-1">
+                                    <h5 class="font-display font-extrabold text-[11px] uppercase tracking-wider text-rose-600 dark:text-rose-400">Recommended Self-Care</h5>
+                                    <p id="detail-care" class="leading-relaxed text-[11px]">Prioritize warm baths, heating pads, iron-rich foods, magnesium supplements, and gentle stretching or walking.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
 
                     <!-- 28-Day Cycle Progress Bar -->
                     <div class="mt-3.5">
@@ -192,7 +219,7 @@
                 </div>
             </section>
 
-            <!-- 2. Live Interactive Calendar Card (With Line Graph View Toggle - X-axis: Period Day 1, 2, 3...) -->
+            <!-- 2. Live Interactive Calendar Card (With Line Graph View Toggle) -->
             <section class="bg-white dark:bg-slate-800/80 rounded-3xl p-4 shadow-sm border border-slate-100 dark:border-slate-800">
                 <div class="flex items-center justify-between mb-2">
                     <span id="calendar-mode-title" class="font-display font-bold text-xs uppercase tracking-wider text-slate-400">Monthly Calendar View</span>
@@ -283,7 +310,7 @@
                     </div>
                 </div>
 
-                <!-- Proper Line Graph Container (X-axis: Period Days 1, 2, 3...) -->
+                <!-- Proper Line Graph Container -->
                 <div id="graph-mode-container" class="hidden space-y-3">
                     <div class="flex items-center justify-between px-1">
                         <h3 class="font-display font-extrabold text-xs text-slate-900 dark:text-white">Period Duration &amp; Severity Line Graph</h3>
@@ -298,7 +325,7 @@
                 </div>
             </section>
 
-            <!-- 2.5. Daily Symptoms & Leaking Log (EXACTLY RIGHT BELOW THE CALENDAR) -->
+            <!-- 2.5. Daily Symptoms & Leaking Log -->
             <section class="bg-white dark:bg-slate-800/80 rounded-3xl p-4 shadow-sm border border-slate-100 dark:border-slate-800 space-y-3">
                 <div class="flex items-center justify-between">
                     <div>
@@ -319,7 +346,7 @@
                 </div>
             </section>
 
-            <!-- 2.8. Saved Cycles History Card (Expandable Period Logs with Delete Log support) -->
+            <!-- 2.8. Saved Cycles History Card -->
             <section class="bg-white dark:bg-slate-800/80 rounded-3xl p-4 shadow-sm border border-slate-100 dark:border-slate-800 space-y-3">
                 <div class="flex items-center justify-between gap-2">
                     <div>
@@ -329,7 +356,7 @@
                                 1
                             </span>
                         </div>
-                        <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Click any period log to expand details &amp; delete individual symptom/leak logs</p>
+                        <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Click any period log to expand details &amp; delete individual logs</p>
                     </div>
                     <button type="button" onclick="openAddPastCycleModal()" class="shrink-0 px-2.5 py-1.5 rounded-xl bg-slate-900 dark:bg-slate-700 hover:bg-slate-800 active:scale-95 text-white font-display font-bold text-[11px] flex items-center gap-1 transition">
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
@@ -344,7 +371,7 @@
                 </div>
             </section>
 
-            <!-- 3. Live GPS Supply Finder Map (Pharmacies & Pads) -->
+            <!-- 3. Live GPS Supply Finder Map (FIXED DARK MODE TILE & API URL) -->
             <section id="supply-map-section" class="bg-white dark:bg-slate-800/80 rounded-3xl p-4 shadow-sm border border-slate-100 dark:border-slate-800 space-y-3">
                 <div class="flex items-start justify-between gap-2">
                     <div>
@@ -424,7 +451,7 @@
         </main>
 
         <!-- STICKY Bottom Action Dock (Pinned so it never scrolls away) -->
-        <div id="bottom-action-dock" class="sticky bottom-0 inset-x-0 p-4 bg-gradient-to-t from-[#FAFAFC] via-[#FAFAFC] dark:from-slate-900 dark:via-slate-900 to-transparent pt-6 z-20 transition-colors duration-300 shadow-xl border-t border-slate-200/50 dark:border-slate-800">
+        <div id="bottom-action-dock" class="sticky bottom-0 inset-x-0 p-4 bg-gradient-to-t from-[#FAFAFC] via-[#FAFAFC] dark:from-slate-900 dark:via-slate-900 to-transparent pt-6 z-20 transition-colors duration-300 shadow-xl border-t border-slate-200/50 dark:border-slate-800 space-y-2">
             <div id="cta-button-wrapper" class="space-y-1.5">
                 <button type="button" id="btn-set-day-one" onclick="openConfirmDayOneModal()" class="w-full py-4 px-5 rounded-2xl bg-gradient-to-r from-rose-500 to-pink-600 hover:from-rose-600 hover:to-pink-700 active:scale-[0.98] text-white font-display font-bold text-sm shadow-lg shadow-rose-500/25 flex items-center justify-center gap-2.5 transition-all cursor-pointer">
                     <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
@@ -451,10 +478,10 @@
                 </button>
             </div>
 
-            <!-- "What to do?" Button at the VERY BOTTOM OF THE SCREEN taking user to what.html -->
-            <div class="mt-2 pt-2 border-t border-slate-200/60 dark:border-slate-800 flex justify-center">
-                <a href="what.html" class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-slate-200/80 dark:bg-slate-800 hover:bg-rose-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 hover:text-rose-600 font-display font-bold text-xs transition">
-                    <svg class="w-3.5 h-3.5 text-rose-500" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <!-- "What to do?" Button: MUCH bigger around full width of screen, at least 40px high, black coloring, red text -->
+            <div>
+                <a href="what.html" class="w-full h-11 px-6 rounded-2xl bg-black hover:bg-slate-900 active:scale-[0.98] text-rose-500 font-display font-extrabold text-sm shadow-md flex items-center justify-center gap-2 transition-all no-underline">
+                    <svg class="w-4 h-4 text-rose-500" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
                     </svg>
                     <span>What to do?</span>
@@ -666,7 +693,6 @@
         window.fbSet = set;
         window.fbOnValue = onValue;
 
-        // Trigger initial cloud sync listener
         if (typeof window.initCloudSync === 'function') {
             window.initCloudSync();
         }
@@ -674,10 +700,10 @@
 
     <script>
         /**
-         * LowFlo — Live Firebase Realtime Database Sync + Proper Line Graph (X-axis: Period Day 1, 2, 3...) + Sticky Bottom Dock + What to do? Link + Delete Individual Symptom/Leak Logs
+         * LowFlo — Live Firebase Realtime Database Sync + Detailed Phase Insights + Sticky Bottom Dock + What to do? Full-Width Button
          */
 
-        const CYCLES_STORAGE_KEY = 'lowflo_cycles_firebase_live_v6';
+        const CYCLES_STORAGE_KEY = 'lowflo_cycles_firebase_live_v7';
         const CYCLE_LENGTH = 28;
         const MS_PER_DAY = 1000 * 60 * 60 * 24;
 
@@ -730,21 +756,18 @@
         let expandedCycleId = null;
         let lineChartInstance = null;
         let activeGraphPeriodId = null;
+        let isPhaseDetailsExpanded = false;
 
-        // Active Pop-up Log Selector State
         let activeLogType = null;
         let selectedModalSeverity = 'medium';
 
-        // Supply Map State
         let supplyMap = null;
         let userMarker = null;
         let userAccuracyCircle = null;
         let shopMarkersLayer = null;
-        let lastKnownCoords = null;
         let nearbyShopsCache = [];
         let activeSupplyFilter = 'all';
 
-        // Firebase Cloud Sync Initiation
         window.initCloudSync = function() {
             if (!window.fbDatabase || !window.fbRef || !window.fbOnValue) return;
             const cyclesRef = window.fbRef(window.fbDatabase, 'lowflo_global_cycles');
@@ -757,7 +780,6 @@
                     refreshActiveCycleFromHistory();
                     renderAll();
                 } else {
-                    // Push local default to cloud if cloud empty
                     syncCyclesToCloud(savedCycles);
                 }
             });
@@ -853,6 +875,9 @@
                 return {
                     name: 'Menstrual',
                     description: 'Your body is shedding its uterine lining. Rest, stay hydrated, and take it easy.',
+                    bio: 'Progesterone and estrogen drop to their lowest baseline levels. This triggers the prostaglandin release that causes uterine muscle contractions (cramps).',
+                    mood: 'Energy reserves are naturally lower. You may crave quiet time, introspection, and extra sleep as your body recuperates.',
+                    care: 'Prioritize warm baths, heating pads, iron-rich foods, magnesium supplements, and gentle stretching or walking.',
                     badgeBg: 'bg-rose-100 dark:bg-rose-950/60 text-rose-800 dark:text-rose-300',
                     dotColor: 'bg-rose-500',
                     cellBg: 'bg-rose-50 dark:bg-rose-950/40 border-rose-200 dark:border-rose-900/60 text-rose-900 dark:text-rose-200',
@@ -863,6 +888,9 @@
                 return {
                     name: 'Follicular',
                     description: 'Estrogen rises and energy levels climb as follicles prepare for ovulation.',
+                    bio: 'Estrogen and testosterone steadily rise, thickening the uterine lining and stimulating cognitive sharpness and physical stamina.',
+                    mood: 'Optimism, confidence, and social energy typically peak. Great time to tackle creative projects and workouts.',
+                    care: 'Incorporate cardio, strength training, and nutrient-dense greens to support rising vitality.',
                     badgeBg: 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300',
                     dotColor: 'bg-emerald-500',
                     cellBg: 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-900/60 text-emerald-900 dark:text-emerald-200',
@@ -873,6 +901,9 @@
                 return {
                     name: 'Ovulation',
                     description: 'Peak fertility window as an egg is released. Energy and focus are often highest.',
+                    bio: 'Luteinizing hormone (LH) and estrogen surge, prompting the ovary to release a mature egg. Body temperature may rise slightly.',
+                    mood: 'High sociability, heightened intuition, and maximum physical endurance. Communication and charisma are at their peak.',
+                    care: 'Stay hydrated, protect sleep schedules, and enjoy high-energy workouts while listening to body cues.',
                     badgeBg: 'bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300',
                     dotColor: 'bg-amber-500',
                     cellBg: 'bg-amber-50 dark:bg-amber-950/40 border-amber-200 dark:border-amber-900/60 text-amber-900 dark:text-amber-200',
@@ -882,11 +913,31 @@
             return {
                 name: 'Luteal',
                 description: 'Progesterone rises to support the second half of your cycle. Prioritize calm and self-care.',
+                bio: 'Progesterone peaks then gradually declines. If implantation does not occur, hormone drops trigger PMS symptoms like bloating and mood fluctuations.',
+                mood: 'Tendency towards nesting, reflection, or sensitivity. You might experience fluctuating energy or mild irritability.',
+                care: 'Focus on complex carbohydrates, herbal teas, magnesium, reducing caffeine and sodium intake, and prioritizing restful sleep.',
                 badgeBg: 'bg-violet-100 dark:bg-violet-950/60 text-violet-800 dark:text-violet-300',
                 dotColor: 'bg-violet-500',
                 cellBg: 'bg-violet-50 dark:bg-violet-950/40 border-violet-200 dark:border-violet-900/60 text-violet-900 dark:text-violet-200',
                 tagText: 'text-violet-600 dark:text-violet-400'
             };
+        }
+
+        function togglePhaseDetails() {
+            isPhaseDetailsExpanded = !isPhaseDetailsExpanded;
+            const contentEl = document.getElementById('phase-detailed-content');
+            const arrowEl = document.getElementById('phase-toggle-arrow');
+            const textEl = document.getElementById('phase-toggle-text');
+
+            if (isPhaseDetailsExpanded) {
+                contentEl.classList.remove('hidden');
+                arrowEl.style.transform = 'rotate(180deg)';
+                textEl.textContent = 'Hide detailed breakdown';
+            } else {
+                contentEl.classList.add('hidden');
+                arrowEl.style.transform = 'rotate(0deg)';
+                textEl.textContent = 'Read detailed body & mood breakdown';
+            }
         }
 
         function formatElapsedDuration(ms) {
@@ -960,7 +1011,6 @@
             }
         }
 
-        // Dedicated Pop-up Selector for Logging Stomach Pain or Leak to a Specific Saved Period
         function openLogSelectorModal(type) {
             activeLogType = type;
             selectedModalSeverity = 'medium';
@@ -1051,7 +1101,6 @@
             showToast(`Logged ${activeLogType === 'stomach' ? 'Stomach Pain' : 'Leak'} (${selectedModalSeverity}) to period!`);
         }
 
-        // Delete an individual symptom or leak log from a specific period
         function deleteSingleLogEntry(cycleId, symptomId) {
             const cycleObj = savedCycles.find(c => c.id === cycleId);
             if (!cycleObj || !Array.isArray(cycleObj.symptoms)) return;
@@ -1107,6 +1156,11 @@
             document.getElementById('phase-name').textContent = phase.name;
             document.getElementById('phase-description').textContent = phase.description;
 
+            // Populate detailed expandable fields
+            document.getElementById('detail-bio').textContent = phase.bio;
+            document.getElementById('detail-mood').textContent = phase.mood;
+            document.getElementById('detail-care').textContent = phase.care;
+
             const shortStartDate = cycleStart.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
             const shortStartTime = cycleStart.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
             document.getElementById('cycle-meta-info').textContent = `Started ${shortStartDate} • ${shortStartTime}`;
@@ -1116,7 +1170,6 @@
             document.getElementById('cycle-progress-marker').style.left = `${pct}%`;
         }
 
-        // Toggle Calendar Mode vs Proper Line Graph (X-axis: Period Day 1, 2, 3...)
         function toggleCalendarGraphView() {
             isGraphViewActive = !isGraphViewActive;
             const calContainer = document.getElementById('calendar-mode-container');
@@ -1160,13 +1213,11 @@
             const canvasEl = document.getElementById('period-line-chart');
             if (!canvasEl || !targetCycle) return;
 
-            // X-axis: Period Days (1, 2, 3...) based on logs or default 5 days
             const symptoms = Array.isArray(targetCycle.symptoms) ? targetCycle.symptoms : [];
             const daysMap = {};
             
-            // Default 5 days of period
             for (let d = 1; d <= 5; d++) {
-                daysMap[d] = 1; // Default low/normal flow
+                daysMap[d] = 1;
             }
 
             symptoms.forEach(s => {
@@ -1338,7 +1389,6 @@
             }
         }
 
-        // Render Saved Cycles History with Delete Log feature
         function renderCyclesHistory() {
             const listEl = document.getElementById('cycles-history-list');
             const countBadge = document.getElementById('saved-cycles-count');
@@ -1780,7 +1830,7 @@
 
         /**
          * ============================================================================
-         * LIVE KEYLESS OPENSTREETMAP SUPPLY FINDER MAP
+         * LIVE KEYLESS OPENSTREETMAP SUPPLY FINDER MAP (FIXED DARK MODE TILE & API URL)
          * ============================================================================
          */
 
@@ -1823,13 +1873,14 @@
                 supplyMap.removeLayer(tileLayerInstance);
             }
 
+            // Fixed dark mode CartoDB tile URL with correct protocol & subdomains
             const tileUrl = isDarkMode
                 ? 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png'
                 : 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
 
             tileLayerInstance = L.tileLayer(tileUrl, {
                 maxZoom: 19,
-                subdomains: 'abc'
+                subdomains: 'abcd'
             }).addTo(supplyMap);
         }
 
