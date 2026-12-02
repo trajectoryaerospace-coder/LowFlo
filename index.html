@@ -188,7 +188,7 @@
                 </div>
             </section>
 
-            <!-- 2. Live Interactive Calendar Card (With View Mode Toggle for Bar Graph) -->
+            <!-- 2. Live Interactive Calendar Card (With View Mode Toggle for Proper Axis Bar Graph) -->
             <section class="bg-white dark:bg-slate-800/80 rounded-3xl p-4 shadow-sm border border-slate-100 dark:border-slate-800">
                 <div class="flex items-center justify-between mb-2">
                     <span id="calendar-mode-title" class="font-display font-bold text-xs uppercase tracking-wider text-slate-400">Monthly Calendar View</span>
@@ -202,7 +202,6 @@
 
                 <!-- Calendar Mode Container -->
                 <div id="calendar-mode-container">
-                    <!-- Compact Slim Day Adjuster Strip -->
                     <div class="flex items-center justify-between bg-slate-50 dark:bg-slate-900/60 border border-slate-200/70 dark:border-slate-700/60 rounded-xl px-1.5 py-1 mb-2">
                         <button type="button" onclick="stepSelectedDay(-1)" aria-label="Previous Day" class="flex items-center gap-0.5 px-2 py-1 rounded-lg bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 active:scale-95 text-slate-700 dark:text-slate-200 font-bold text-[11px] shadow-2xs border border-slate-200/60 dark:border-slate-700 transition">
                             <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
@@ -229,7 +228,6 @@
                         </button>
                     </div>
 
-                    <!-- Month Navigation Header -->
                     <div class="flex items-center justify-between mb-3 px-1">
                         <button type="button" onclick="changeMonth(-1)" aria-label="Previous Month" class="w-8 h-8 rounded-xl bg-slate-50 dark:bg-slate-900/60 hover:bg-slate-100 dark:hover:bg-slate-700 active:scale-95 flex items-center justify-center text-slate-600 dark:text-slate-300 transition">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
@@ -250,7 +248,6 @@
                         </button>
                     </div>
 
-                    <!-- Days of Week Header -->
                     <div class="grid grid-cols-7 gap-1 text-center mb-1.5">
                         <div class="text-[11px] font-bold text-slate-400 py-1">SUN</div>
                         <div class="text-[11px] font-bold text-slate-400 py-1">MON</div>
@@ -261,12 +258,10 @@
                         <div class="text-[11px] font-bold text-slate-400 py-1">SAT</div>
                     </div>
 
-                    <!-- Dynamic Calendar Days Grid -->
                     <div id="calendar-grid" class="grid grid-cols-7 gap-1.5">
-                        <!-- Populated dynamically via JS -->
+                        <!-- Populated dynamically -->
                     </div>
 
-                    <!-- Compact Precision Time Adjuster -->
                     <div class="mt-3 pt-2.5 border-t border-slate-100 dark:border-slate-700/60 flex items-center justify-between gap-2">
                         <div class="flex items-center gap-1.5 min-w-0">
                             <svg class="w-3.5 h-3.5 text-rose-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
@@ -284,78 +279,67 @@
                     </div>
                 </div>
 
-                <!-- Year Bar Graph Mode Container (Hidden by default) -->
+                <!-- Proper Axis Bar Graph Container (Hidden by default, X-axis Months & Y-axis Days up to 40, scrollable sideways) -->
                 <div id="graph-mode-container" class="hidden space-y-3">
                     <div class="flex items-center justify-between px-1">
                         <div class="flex items-center gap-2">
                             <button type="button" onclick="changeGraphYear(-1)" class="w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-700 flex items-center justify-center text-xs font-bold">‹</button>
-                            <h3 id="graph-year-title" class="font-display font-extrabold text-sm text-slate-900 dark:text-white">2026 Cycle &amp; Symptom Bar Graph</h3>
+                            <h3 id="graph-year-title" class="font-display font-extrabold text-sm text-slate-900 dark:text-white">2026 Axis Bar Graph</h3>
                             <button type="button" onclick="changeGraphYear(1)" class="w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-700 flex items-center justify-center text-xs font-bold">›</button>
                         </div>
                     </div>
 
                     <!-- Graph Legend -->
-                    <div class="flex items-center gap-3 text-[10px] font-bold text-slate-500 dark:text-slate-400 px-1">
-                        <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-rose-500"></span> Heavy / High</span>
+                    <div class="flex items-center gap-2 text-[10px] font-bold text-slate-500 dark:text-slate-400 px-1 flex-wrap">
+                        <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-rose-600"></span> Heavy / High</span>
                         <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-amber-400"></span> Medium</span>
                         <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-400"></span> Light / Low</span>
                     </div>
 
-                    <!-- Bar Graph Scrollable List for all 12 Months -->
-                    <div id="year-bars-list" class="space-y-2 max-h-72 overflow-y-auto no-scrollbar pr-1">
-                        <!-- Populated dynamically -->
+                    <!-- Proper Axis Graph Wrapper (Sideways scrollable for X-axis months) -->
+                    <div class="overflow-x-auto no-scrollbar border border-slate-200 dark:border-slate-700 rounded-2xl bg-slate-50 dark:bg-slate-900/60 p-3">
+                        <div class="min-w-[680px] flex gap-2">
+                            <!-- Y-Axis Labels (Days 1 up to 40) -->
+                            <div class="w-8 flex flex-col justify-between text-[9px] font-bold text-slate-400 pt-5 pb-2 text-right pr-1 select-none">
+                                <span>40</span>
+                                <span>30</span>
+                                <span>20</span>
+                                <span>10</span>
+                                <span>1</span>
+                            </div>
+
+                            <!-- X-Axis Months Columns Bar Area -->
+                            <div id="axis-graph-columns" class="flex-1 grid grid-cols-12 gap-2 pt-2 pb-1">
+                                <!-- Populated dynamically -->
+                            </div>
+                        </div>
+                        <div class="text-center text-[10px] font-semibold text-slate-400 mt-2">← Swipe sideways to view all months (X-axis) →</div>
                     </div>
                 </div>
             </section>
 
-            <!-- 2.5. Daily Symptoms & Leaking Log (Placed EXACTLY RIGHT BELOW THE CALENDAR) -->
+            <!-- 2.5. Daily Symptoms & Leaking Log (EXACTLY RIGHT BELOW THE CALENDAR) -->
             <section class="bg-white dark:bg-slate-800/80 rounded-3xl p-4 shadow-sm border border-slate-100 dark:border-slate-800 space-y-3">
                 <div class="flex items-center justify-between">
                     <div>
-                        <h4 class="font-display font-bold text-sm text-slate-900 dark:text-white">Daily Symptoms &amp; Leak Log</h4>
-                        <p id="symptom-log-date-label" class="text-[11px] text-slate-500 dark:text-slate-400">Recording for Today</p>
+                        <h4 class="font-display font-bold text-sm text-slate-900 dark:text-white">Record Symptoms to Specific Period</h4>
+                        <p class="text-[11px] text-slate-500 dark:text-slate-400">Select which saved period log to assign symptoms to</p>
                     </div>
-                    <span id="symptom-logged-badge" class="hidden px-2 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 font-extrabold text-[10px]">
-                        Saved ✓
-                    </span>
                 </div>
 
-                <div class="bg-slate-50 dark:bg-slate-900/60 rounded-2xl p-3 border border-slate-200/70 dark:border-slate-700/60 space-y-3">
-                    <!-- Stomach Pain Severity -->
-                    <div>
-                        <div class="flex items-center justify-between mb-1">
-                            <span class="text-xs font-bold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
-                                <span class="w-2 h-2 rounded-full bg-amber-500"></span> Stomach / Cramp Pain
-                            </span>
-                            <span id="val-stomach-pain" class="text-[11px] font-extrabold text-amber-600 dark:text-amber-400 capitalize">None</span>
-                        </div>
-                        <div class="grid grid-cols-4 gap-1.5">
-                            <button type="button" data-type="stomach" data-sev="none" onclick="setSymptomSeverity('stomach', 'none')" class="symptom-btn-stomach py-1.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] font-bold text-slate-600 dark:text-slate-300 active:scale-95 transition">None</button>
-                            <button type="button" data-type="stomach" data-sev="low" onclick="setSymptomSeverity('stomach', 'low')" class="symptom-btn-stomach py-1.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] font-bold text-slate-600 dark:text-slate-300 active:scale-95 transition">Low</button>
-                            <button type="button" data-type="stomach" data-sev="medium" onclick="setSymptomSeverity('stomach', 'medium')" class="symptom-btn-stomach py-1.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] font-bold text-slate-600 dark:text-slate-300 active:scale-95 transition">Med</button>
-                            <button type="button" data-type="stomach" data-sev="high" onclick="setSymptomSeverity('stomach', 'high')" class="symptom-btn-stomach py-1.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] font-bold text-slate-600 dark:text-slate-300 active:scale-95 transition">High</button>
-                        </div>
-                    </div>
-
-                    <!-- Leaking Severity -->
-                    <div class="pt-2 border-t border-slate-200/60 dark:border-slate-800">
-                        <div class="flex items-center justify-between mb-1">
-                            <span class="text-xs font-bold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
-                                <span class="w-2 h-2 rounded-full bg-rose-500"></span> Leaking / Flow Leakage
-                            </span>
-                            <span id="val-leaking" class="text-[11px] font-extrabold text-rose-600 dark:text-rose-400 capitalize">None</span>
-                        </div>
-                        <div class="grid grid-cols-4 gap-1.5">
-                            <button type="button" data-type="leaking" data-sev="none" onclick="setSymptomSeverity('leaking', 'none')" class="symptom-btn-leaking py-1.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] font-bold text-slate-600 dark:text-slate-300 active:scale-95 transition">None</button>
-                            <button type="button" data-type="leaking" data-sev="low" onclick="setSymptomSeverity('leaking', 'low')" class="symptom-btn-leaking py-1.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] font-bold text-slate-600 dark:text-slate-300 active:scale-95 transition">Low</button>
-                            <button type="button" data-type="leaking" data-sev="medium" onclick="setSymptomSeverity('leaking', 'medium')" class="symptom-btn-leaking py-1.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] font-bold text-slate-600 dark:text-slate-300 active:scale-95 transition">Med</button>
-                            <button type="button" data-type="leaking" data-sev="high" onclick="setSymptomSeverity('leaking', 'high')" class="symptom-btn-leaking py-1.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] font-bold text-slate-600 dark:text-slate-300 active:scale-95 transition">High</button>
-                        </div>
-                    </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <button type="button" onclick="openLogSelectorModal('stomach')" class="py-3 px-3 rounded-2xl bg-amber-50 dark:bg-amber-950/40 hover:bg-amber-100 border border-amber-200/80 dark:border-amber-900/60 text-amber-900 dark:text-amber-200 font-display font-bold text-xs flex items-center justify-center gap-2 active:scale-95 transition">
+                        <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+                        <span>Log Stomach Pain</span>
+                    </button>
+                    <button type="button" onclick="openLogSelectorModal('leaking')" class="py-3 px-3 rounded-2xl bg-rose-50 dark:bg-rose-950/40 hover:bg-rose-100 border border-rose-200/80 dark:border-rose-900/60 text-rose-900 dark:text-rose-200 font-display font-bold text-xs flex items-center justify-center gap-2 active:scale-95 transition">
+                        <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
+                        <span>Log Leak</span>
+                    </button>
                 </div>
             </section>
 
-            <!-- 2.8. Saved Cycles History Card (With Expandable Period Logs & Symptoms Detail) -->
+            <!-- 2.8. Saved Cycles History Card (Expandable Period Logs showing stomach pain & leak history) -->
             <section class="bg-white dark:bg-slate-800/80 rounded-3xl p-4 shadow-sm border border-slate-100 dark:border-slate-800 space-y-3">
                 <div class="flex items-center justify-between gap-2">
                     <div>
@@ -365,7 +349,7 @@
                                 1
                             </span>
                         </div>
-                        <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Click any period log to expand details &amp; recorded symptoms</p>
+                        <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Click any period log to expand details, stomach pain &amp; leak history</p>
                     </div>
                     <button type="button" onclick="openAddPastCycleModal()" class="shrink-0 px-2.5 py-1.5 rounded-xl bg-slate-900 dark:bg-slate-700 hover:bg-slate-800 active:scale-95 text-white font-display font-bold text-[11px] flex items-center gap-1 transition">
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
@@ -493,6 +477,51 @@
             <div class="bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 px-4 py-2.5 rounded-full shadow-xl text-xs font-semibold flex items-center gap-2">
                 <span class="w-2 h-2 rounded-full bg-rose-400"></span>
                 <span id="toast-message">Period Day 1 updated!</span>
+            </div>
+        </div>
+
+        <!-- Pop-up Selector Modal for Logging Stomach Pain or Leak to a Specific Saved Period -->
+        <div id="log-selector-modal" class="hidden absolute inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-5">
+            <div class="bg-white dark:bg-slate-800 rounded-3xl p-5 w-full max-w-[340px] shadow-2xl border border-slate-100 dark:border-slate-700 space-y-3">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h3 id="log-modal-title" class="font-display font-bold text-base text-slate-900 dark:text-white">Log Stomach Pain</h3>
+                        <p class="text-[11px] text-slate-500 dark:text-slate-400">Select period &amp; severity level</p>
+                    </div>
+                    <button type="button" onclick="closeLogSelectorModal()" class="p-1.5 rounded-full text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700">✕</button>
+                </div>
+
+                <div class="space-y-3">
+                    <div>
+                        <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">1. Select Saved Period Log</label>
+                        <select id="select-target-period-id" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-rose-500">
+                            <!-- Populated dynamically -->
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">2. Severity Level</label>
+                        <div class="grid grid-cols-3 gap-2">
+                            <button type="button" data-sev="low" onclick="selectModalSeverity('low')" class="modal-sev-btn py-2 rounded-xl bg-slate-100 dark:bg-slate-700 font-bold text-xs text-slate-700 dark:text-slate-200 transition">Low</button>
+                            <button type="button" data-sev="medium" onclick="selectModalSeverity('medium')" class="modal-sev-btn py-2 rounded-xl bg-slate-100 dark:bg-slate-700 font-bold text-xs text-slate-700 dark:text-slate-200 transition">Medium</button>
+                            <button type="button" data-sev="high" onclick="selectModalSeverity('high')" class="modal-sev-btn py-2 rounded-xl bg-slate-100 dark:bg-slate-700 font-bold text-xs text-slate-700 dark:text-slate-200 transition">High</button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">3. Date &amp; Time</label>
+                        <div class="grid grid-cols-2 gap-2">
+                            <input id="modal-log-date" type="date" class="px-2 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-800 dark:text-slate-100" />
+                            <input id="modal-log-time" type="time" step="1" class="px-2 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-800 dark:text-slate-100 tabular-nums" />
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pt-2">
+                    <button type="button" onclick="commitSpecificLog()" class="w-full py-3 px-4 rounded-2xl bg-gradient-to-r from-rose-500 to-pink-600 hover:from-rose-600 hover:to-pink-700 text-white font-display font-bold text-xs shadow-md transition">
+                        Save to Selected Period
+                    </button>
+                </div>
             </div>
         </div>
 
@@ -626,10 +655,10 @@
 
     <script>
         /**
-         * LowFlo — Live Mobile Period & Cycle Tracker + Dark/Light Mode + Linked Symptoms History + Year Bar Graph
+         * LowFlo — Live Mobile Period & Cycle Tracker + Dark/Light Mode + Linked Specific Period Symptoms Logger + Proper Axis Bar Graph (X: Months, Y: Days up to 40)
          */
 
-        const CYCLES_STORAGE_KEY = 'lowflo_cycles_v4_forever';
+        const CYCLES_STORAGE_KEY = 'lowflo_cycles_v5_forever';
         const LEGACY_STORAGE_KEY = 'lowflo_period_start_timestamp_v2';
         const CYCLE_LENGTH = 28;
         const MS_PER_DAY = 1000 * 60 * 60 * 24;
@@ -673,7 +702,7 @@
                             id: generateCycleId(),
                             startISO: legacyDate.toISOString(),
                             note: 'Logged cycle',
-                            symptoms: {}
+                            symptoms: [] // Array of { id, type: 'stomach'|'leaking', severity: 'low'|'medium'|'high', timestampISO }
                         }];
                         saveCyclesList(migrated);
                         return migrated;
@@ -687,7 +716,7 @@
                 id: 'cyc_default_nov30',
                 startISO: getDefaultStartTimestamp().toISOString(),
                 note: 'Current cycle',
-                symptoms: {} // dateKey -> { stomach: 'none'|'low'|'medium'|'high', leaking: 'none'|'low'|'medium'|'high' }
+                symptoms: [] // Array of { id, type, severity, timestampISO }
             }];
             saveCyclesList(seeded);
             return seeded;
@@ -723,6 +752,10 @@
         let isGraphViewActive = false;
         let graphYear = realToday.getFullYear();
         let expandedCycleId = null;
+
+        // Active Pop-up Log Selector State
+        let activeLogType = null; // 'stomach' or 'leaking'
+        let selectedModalSeverity = 'medium';
 
         // Supply Map State
         let supplyMap = null;
@@ -774,13 +807,6 @@
             return d1.getFullYear() === d2.getFullYear() &&
                    d1.getMonth() === d2.getMonth() &&
                    d1.getDate() === d2.getDate();
-        }
-
-        function getDateKey(dateObj) {
-            const y = dateObj.getFullYear();
-            const m = String(dateObj.getMonth() + 1).padStart(2, '0');
-            const d = String(dateObj.getDate()).padStart(2, '0');
-            return `${y}-${m}-${d}`;
         }
 
         function getCycleContextForDate(targetDate) {
@@ -931,77 +957,95 @@
             }
         }
 
-        // Symptoms Recorder (Strictly linked to active cycle context for selectedDate)
-        function renderSymptomsForm() {
-            const selectedCtx = getCycleContextForDate(selectedDate);
-            const dateKey = getDateKey(selectedDate);
+        // Dedicated Pop-up Selector for Logging Stomach Pain or Leak to a Specific Saved Period
+        function openLogSelectorModal(type) {
+            activeLogType = type;
+            selectedModalSeverity = 'medium';
 
-            const isToday = isSameDay(selectedDate, realToday);
-            const dateLabelEl = document.getElementById('symptom-log-date-label');
-            if (dateLabelEl) {
-                dateLabelEl.textContent = isToday ? 'Recording for Today' : `Recording for ${selectedDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`;
+            const titleEl = document.getElementById('log-modal-title');
+            if (titleEl) {
+                titleEl.textContent = type === 'stomach' ? 'Log Stomach Pain to Period' : 'Log Leak to Period';
             }
 
-            let stomachSev = 'none';
-            let leakingSev = 'none';
-            let isLogged = false;
-
-            if (selectedCtx && selectedCtx.cycle.symptoms && selectedCtx.cycle.symptoms[dateKey]) {
-                stomachSev = selectedCtx.cycle.symptoms[dateKey].stomach || 'none';
-                leakingSev = selectedCtx.cycle.symptoms[dateKey].leaking || 'none';
-                isLogged = true;
-            }
-
-            document.getElementById('val-stomach-pain').textContent = stomachSev;
-            document.getElementById('val-leaking').textContent = leakingSev;
-
-            const badge = document.getElementById('symptom-logged-badge');
-            if (badge) {
-                if (isLogged) badge.classList.remove('hidden');
-                else badge.classList.add('hidden');
-            }
-
-            ['stomach', 'leaking'].forEach(type => {
-                const activeVal = type === 'stomach' ? stomachSev : leakingSev;
-                const btns = document.querySelectorAll(`.symptom-btn-${type}`);
-                btns.forEach(btn => {
-                    const sev = btn.getAttribute('data-sev');
-                    if (sev === activeVal) {
-                        btn.className = `symptom-btn-${type} py-1.5 rounded-xl bg-rose-500 text-white font-bold text-[11px] shadow-xs transition`;
-                    } else {
-                        btn.className = `symptom-btn-${type} py-1.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] font-bold text-slate-600 dark:text-slate-300 transition`;
-                    }
+            const selectEl = document.getElementById('select-target-period-id');
+            if (selectEl) {
+                selectEl.innerHTML = '';
+                savedCycles.forEach((cyc, idx) => {
+                    const startObj = new Date(cyc.startISO);
+                    const label = idx === 0 ? `Current Period (${formatExactTimestamp(startObj)})` : `Past Period #${savedCycles.length - idx} (${formatExactTimestamp(startObj)})`;
+                    const opt = document.createElement('option');
+                    opt.value = cyc.id;
+                    opt.textContent = label;
+                    selectEl.appendChild(opt);
                 });
+            }
+
+            const now = new Date();
+            const yyyy = now.getFullYear();
+            const mm = String(now.getMonth() + 1).padStart(2, '0');
+            const dd = String(now.getDate()).padStart(2, '0');
+            document.getElementById('modal-log-date').value = `${yyyy}-${mm}-${dd}`;
+            document.getElementById('modal-log-time').value = toTimeInputValue(now);
+
+            updateModalSeverityButtons();
+            document.getElementById('log-selector-modal').classList.remove('hidden');
+        }
+
+        function closeLogSelectorModal() {
+            document.getElementById('log-selector-modal').classList.add('hidden');
+        }
+
+        function selectModalSeverity(sev) {
+            selectedModalSeverity = sev;
+            updateModalSeverityButtons();
+        }
+
+        function updateModalSeverityButtons() {
+            document.querySelectorAll('.modal-sev-btn').forEach(btn => {
+                const s = btn.getAttribute('data-sev');
+                if (s === selectedModalSeverity) {
+                    btn.className = 'modal-sev-btn py-2 rounded-xl bg-rose-500 font-bold text-xs text-white shadow-xs transition';
+                } else {
+                    btn.className = 'modal-sev-btn py-2 rounded-xl bg-slate-100 dark:bg-slate-700 font-bold text-xs text-slate-700 dark:text-slate-200 transition';
+                }
             });
         }
 
-        function setSymptomSeverity(type, severity) {
-            const selectedCtx = getCycleContextForDate(selectedDate);
-            if (!selectedCtx) {
-                showToast('Set Day 1 first to log symptoms');
+        function commitSpecificLog() {
+            const targetCycleId = document.getElementById('select-target-period-id').value;
+            const dateStr = document.getElementById('modal-log-date').value;
+            const timeStr = document.getElementById('modal-log-time').value || '12:00:00';
+
+            if (!targetCycleId || !dateStr) {
+                showToast('Please select a valid period and date');
                 return;
             }
 
-            const dateKey = getDateKey(selectedDate);
-            if (!selectedCtx.cycle.symptoms) {
-                selectedCtx.cycle.symptoms = {};
-            }
-            if (!selectedCtx.cycle.symptoms[dateKey]) {
-                selectedCtx.cycle.symptoms[dateKey] = { stomach: 'none', leaking: 'none' };
+            const cycleObj = savedCycles.find(c => c.id === targetCycleId);
+            if (!cycleObj) {
+                showToast('Selected period not found');
+                return;
             }
 
-            selectedCtx.cycle.symptoms[dateKey][type] = severity;
+            const [year, month, day] = dateStr.split('-').map(Number);
+            const timeParts = timeStr.split(':').map(Number);
+            const entryDate = new Date(year, month - 1, day, timeParts[0] || 0, timeParts[1] || 0, timeParts[2] || 0, 0);
 
-            if (selectedCtx.cycle.symptoms[dateKey].stomach === 'none' && selectedCtx.cycle.symptoms[dateKey].leaking === 'none') {
-                delete selectedCtx.cycle.symptoms[dateKey];
+            if (!Array.isArray(cycleObj.symptoms)) {
+                cycleObj.symptoms = [];
             }
+
+            cycleObj.symptoms.push({
+                id: 'sym_' + Date.now().toString(36),
+                type: activeLogType,
+                severity: selectedModalSeverity,
+                timestampISO: entryDate.toISOString()
+            });
 
             saveCyclesList(savedCycles);
-            renderSymptomsForm();
-            renderCalendar();
-            renderCyclesHistory();
-            if (isGraphViewActive) renderYearBarGraph();
-            showToast(`Logged ${type}: ${severity}`);
+            closeLogSelectorModal();
+            renderAll();
+            showToast(`Logged ${activeLogType === 'stomach' ? 'Stomach Pain' : 'Leak'} (${selectedModalSeverity}) to period!`);
         }
 
         function renderStatusCard() {
@@ -1058,7 +1102,7 @@
             document.getElementById('cycle-progress-marker').style.left = `${pct}%`;
         }
 
-        // Toggle Calendar Mode vs Year Bar Graph Mode
+        // Toggle Calendar Mode vs Proper Axis Bar Graph Mode (X: Months, Y: Days up to 40)
         function toggleCalendarGraphView() {
             isGraphViewActive = !isGraphViewActive;
             const calContainer = document.getElementById('calendar-mode-container');
@@ -1070,8 +1114,8 @@
                 calContainer.classList.add('hidden');
                 graphContainer.classList.remove('hidden');
                 toggleText.textContent = 'Show Monthly Calendar';
-                titleEl.textContent = 'Yearly Cycle & Symptom Bar Graph';
-                renderYearBarGraph();
+                titleEl.textContent = 'Proper Axis Bar Graph (X: Months, Y: Days)';
+                renderAxisBarGraph();
             } else {
                 graphContainer.classList.add('hidden');
                 calContainer.classList.remove('hidden');
@@ -1083,75 +1127,70 @@
 
         function changeGraphYear(delta) {
             graphYear += delta;
-            renderYearBarGraph();
+            renderAxisBarGraph();
         }
 
-        function renderYearBarGraph() {
+        function renderAxisBarGraph() {
             const titleEl = document.getElementById('graph-year-title');
-            if (titleEl) titleEl.textContent = `${graphYear} Cycle & Symptom Graph`;
+            if (titleEl) titleEl.textContent = `${graphYear} Axis Bar Graph (Y: 1-40 Days, X: Months)`;
 
-            const listEl = document.getElementById('year-bars-list');
-            if (!listEl) return;
-            listEl.innerHTML = '';
+            const columnsArea = document.getElementById('axis-graph-columns');
+            if (!columnsArea) return;
+            columnsArea.innerHTML = '';
 
-            const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+            const monthShortNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
-            monthNames.forEach((mName, mIdx) => {
+            monthShortNames.forEach((mShort, mIdx) => {
                 const daysInMonth = new Date(graphYear, mIdx + 1, 0).getDate();
                 
-                // Build day breakdown row
-                let daysHtml = '';
-                let activeDaysCount = 0;
+                // Build vertical stack of 40 days (Y-axis representing days 1 to 40)
+                let verticalDaysHtml = '';
+                for (let dayNum = 40; dayNum >= 1; dayNum--) {
+                    let bgClass = 'bg-slate-200/50 dark:bg-slate-800/40';
+                    let tooltip = `${mShort} Day ${dayNum}: Inactive`;
 
-                for (let d = 1; d <= daysInMonth; d++) {
-                    const checkDate = new Date(graphYear, mIdx, d);
-                    const cycleDay = getCycleDayNumber(checkDate);
-                    const ctx = getCycleContextForDate(checkDate);
-                    const dateKey = getDateKey(checkDate);
+                    if (dayNum <= daysInMonth) {
+                        const checkDate = new Date(graphYear, mIdx, dayNum);
+                        const cycleDay = getCycleDayNumber(checkDate);
+                        const ctx = getCycleContextForDate(checkDate);
 
-                    let bgClass = 'bg-slate-100 dark:bg-slate-800';
-                    let titleTooltip = `${mName} ${d}: No period`;
+                        if (cycleDay !== null && cycleDay <= CYCLE_LENGTH) {
+                            bgClass = 'bg-rose-400 dark:bg-rose-500';
+                            tooltip = `${mShort} ${dayNum}: Active Cycle Day ${cycleDay}`;
+                        }
 
-                    if (cycleDay !== null && cycleDay <= CYCLE_LENGTH) {
-                        activeDaysCount++;
-                        bgClass = 'bg-rose-400 dark:bg-rose-500';
-                        titleTooltip = `${mName} ${d}: Day ${cycleDay}`;
-                    }
-
-                    // Check symptoms severity for cramp/leaking color coding (Heavy=red, Medium=yellow, Light=green)
-                    if (ctx && ctx.cycle.symptoms && ctx.cycle.symptoms[dateKey]) {
-                        const sym = ctx.cycle.symptoms[dateKey];
-                        const maxSev = (sym.stomach === 'high' || sym.leaking === 'high') ? 'high' :
-                                       (sym.stomach === 'medium' || sym.leaking === 'medium') ? 'medium' :
-                                       ((sym.stomach === 'low' || sym.leaking === 'low') ? 'low' : 'none');
-
-                        if (maxSev === 'high') {
-                            bgClass = 'bg-rose-600 dark:bg-rose-600 ring-1 ring-rose-300';
-                            titleTooltip += ' [Heavy Symptom]';
-                        } else if (maxSev === 'medium') {
-                            bgClass = 'bg-amber-400 dark:bg-amber-500';
-                            titleTooltip += ' [Medium Symptom]';
-                        } else if (maxSev === 'low') {
-                            bgClass = 'bg-emerald-400 dark:bg-emerald-500';
-                            titleTooltip += ' [Light Symptom]';
+                        // Check if symptoms logged on this exact date
+                        if (ctx && Array.isArray(ctx.cycle.symptoms)) {
+                            const daySyms = ctx.cycle.symptoms.filter(s => isSameDay(new Date(s.timestampISO), checkDate));
+                            if (daySyms.length > 0) {
+                                const maxSev = daySyms.some(s => s.severity === 'high') ? 'high' :
+                                               daySyms.some(s => s.severity === 'medium') ? 'medium' : 'low';
+                                if (maxSev === 'high') {
+                                    bgClass = 'bg-rose-600 ring-1 ring-rose-300';
+                                    tooltip += ' [Heavy Symptom]';
+                                } else if (maxSev === 'medium') {
+                                    bgClass = 'bg-amber-400';
+                                    tooltip += ' [Medium Symptom]';
+                                } else {
+                                    bgClass = 'bg-emerald-400';
+                                    tooltip += ' [Light Symptom]';
+                                }
+                            }
                         }
                     }
 
-                    daysHtml += `<div class="h-5 flex-1 rounded-xs ${bgClass} transition-all" title="${titleTooltip}"></div>`;
+                    verticalDaysHtml += `<div class="h-2 w-full rounded-2xs ${bgClass}" title="${tooltip}"></div>`;
                 }
 
-                const row = document.createElement('div');
-                row.className = 'p-2 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/60 dark:border-slate-800 space-y-1';
-                row.innerHTML = `
-                    <div class="flex items-center justify-between text-xs">
-                        <span class="font-bold text-slate-800 dark:text-slate-200">${mName}</span>
-                        <span class="text-[10px] font-semibold text-slate-400">${activeDaysCount} active days</span>
+                const col = document.createElement('div');
+                col.className = 'flex flex-col items-center gap-1';
+                col.innerHTML = `
+                    <div class="w-full flex flex-col gap-0.5 bg-white dark:bg-slate-800 p-1 rounded-xl border border-slate-200/80 dark:border-slate-700/80 h-96 justify-end">
+                        ${verticalDaysHtml}
                     </div>
-                    <div class="flex items-center gap-0.5 w-full">
-                        ${daysHtml}
-                    </div>
+                    <span class="text-[10px] font-extrabold text-slate-700 dark:text-slate-300">${mShort}</span>
                 `;
-                listEl.appendChild(row);
+                columnsArea.appendChild(col);
             });
         }
 
@@ -1192,9 +1231,7 @@
                 const cycleDay = getCycleDayNumber(cellDate);
                 const phase = cycleDay !== null ? getCyclePhase(cycleDay) : null;
                 const ctx = getCycleContextForDate(cellDate);
-                const dateKey = getDateKey(cellDate);
-                const hasSymptoms = ctx && ctx.cycle.symptoms && ctx.cycle.symptoms[dateKey] &&
-                    (ctx.cycle.symptoms[dateKey].stomach !== 'none' || ctx.cycle.symptoms[dateKey].leaking !== 'none');
+                const hasSymptoms = ctx && Array.isArray(ctx.cycle.symptoms) && ctx.cycle.symptoms.some(s => isSameDay(new Date(s.timestampISO), cellDate));
 
                 const btn = document.createElement('button');
                 btn.type = 'button';
@@ -1252,7 +1289,7 @@
             }
         }
 
-        // Render Saved Cycles History with Expandable Period Logs & Linked Symptoms Details
+        // Render Saved Cycles History with Expandable Period Logs & Symptoms / Leak History
         function renderCyclesHistory() {
             const listEl = document.getElementById('cycles-history-list');
             const countBadge = document.getElementById('saved-cycles-count');
@@ -1281,7 +1318,7 @@
                     ? `Active • Day ${getCycleDayNumber(realToday) || 1}`
                     : `Length: ${formatCycleSpan(startObj, newerCycleStart)}`;
 
-                const symptomsEntries = cyc.symptoms ? Object.entries(cyc.symptoms) : [];
+                const symptomsList = Array.isArray(cyc.symptoms) ? cyc.symptoms : [];
 
                 const card = document.createElement('div');
                 card.className = `p-3 rounded-2xl border transition ${
@@ -1290,7 +1327,6 @@
                         : 'bg-slate-50/80 dark:bg-slate-900/50 border-slate-200/70 dark:border-slate-800'
                 }`;
 
-                // Header / Summary Row
                 const headerRow = document.createElement('div');
                 headerRow.className = 'flex items-center justify-between gap-2';
 
@@ -1312,11 +1348,11 @@
                         <span class="text-[10px] font-bold ${isLatest ? 'text-rose-700 dark:text-rose-300' : 'text-slate-600 dark:text-slate-400'} tabular-nums">
                             ${durationBadgeText}
                         </span>
-                        ${symptomsEntries.length > 0 ? `<span class="px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 text-[9px] font-bold">${symptomsEntries.length} symptom log(s)</span>` : ''}
+                        ${symptomsList.length > 0 ? `<span class="px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 text-[9px] font-bold">${symptomsList.length} log(s)</span>` : ''}
                     </div>
                     <div class="text-xs font-bold text-slate-900 dark:text-white mt-1 truncate tabular-nums flex items-center gap-1.5">
                         <span>${formatExactTimestamp(startObj)}</span>
-                        <span class="text-[10px] text-rose-500 font-semibold">(${isExpanded ? 'Hide details ▴' : 'Expand details ▾'})</span>
+                        <span class="text-[10px] text-rose-500 font-semibold">(${isExpanded ? 'Hide history ▴' : 'Expand history ▾'})</span>
                     </div>
                 `;
 
@@ -1351,25 +1387,27 @@
                 headerRow.appendChild(rightActions);
                 card.appendChild(headerRow);
 
-                // Expandable Details Section (Showing exact time & day symptoms recorded for this cycle)
+                // Expandable Period Details (Showing exact stomach pain & leak history logged to this period)
                 if (isExpanded) {
                     const detailsBox = document.createElement('div');
                     detailsBox.className = 'mt-3 pt-3 border-t border-slate-200/70 dark:border-slate-800 space-y-2 text-xs';
 
-                    if (symptomsEntries.length === 0) {
+                    if (symptomsList.length === 0) {
                         detailsBox.innerHTML = `
-                            <p class="text-[11px] text-slate-500 dark:text-slate-400 italic">No symptoms or bleeding logs recorded for this period cycle yet. Select a day in this cycle and use the symptom logger above to record.</p>
+                            <p class="text-[11px] text-slate-500 dark:text-slate-400 italic">No stomach pain or leaks recorded for this specific period yet. Use the buttons above to log.</p>
                         `;
                     } else {
-                        let symHtml = `<div class="text-[10px] font-extrabold uppercase tracking-wider text-rose-500 mb-1">Recorded Symptoms &amp; Leakage Log:</div>`;
-                        symptomsEntries.forEach(([dKey, symData]) => {
+                        let symHtml = `<div class="text-[10px] font-extrabold uppercase tracking-wider text-rose-500 mb-1">Stomach Pain &amp; Leak History for this Period:</div>`;
+                        symptomsList.forEach(sym => {
+                            const symDate = new Date(sym.timestampISO);
+                            const isPain = sym.type === 'stomach';
                             symHtml += `
                                 <div class="bg-white dark:bg-slate-800 p-2 rounded-xl border border-slate-200/60 dark:border-slate-700/60 flex items-center justify-between text-[11px]">
-                                    <span class="font-bold text-slate-800 dark:text-slate-200 tabular-nums">${dKey}</span>
-                                    <div class="flex items-center gap-2">
-                                        <span class="px-1.5 py-0.5 rounded bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 font-semibold">Cramp: ${symData.stomach}</span>
-                                        <span class="px-1.5 py-0.5 rounded bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 font-semibold">Leak: ${symData.leaking}</span>
+                                    <div class="flex items-center gap-1.5">
+                                        <span class="w-2 h-2 rounded-full ${isPain ? 'bg-amber-500' : 'bg-rose-500'}"></span>
+                                        <span class="font-bold text-slate-800 dark:text-slate-200 capitalize">${isPain ? 'Stomach Pain' : 'Leak'} (${sym.severity})</span>
                                     </div>
+                                    <span class="text-[10px] text-slate-400 tabular-nums">${formatExactTimestamp(symDate)}</span>
                                 </div>
                             `;
                         });
@@ -1426,11 +1464,10 @@
 
         function renderAll() {
             renderStatusCard();
-            renderSymptomsForm();
             renderCalendar();
             renderCyclesHistory();
             renderActionDock();
-            if (isGraphViewActive) renderYearBarGraph();
+            if (isGraphViewActive) renderAxisBarGraph();
         }
 
         function selectCalendarDate(dateObj) {
@@ -1584,7 +1621,7 @@
                     id: generateCycleId(),
                     startISO: confirmedTimestamp.toISOString(),
                     note: 'Logged via calendar',
-                    symptoms: {}
+                    symptoms: []
                 });
             }
 
@@ -1630,21 +1667,13 @@
 
             const [year, month, day] = dateStr.split('-').map(Number);
             const timeParts = timeStr.split(':').map(Number);
-            const entryDate = new Date(
-                year,
-                month - 1,
-                day,
-                timeParts[0] || 0,
-                timeParts[1] || 0,
-                timeParts[2] || 0,
-                0
-            );
+            const entryDate = new Date(year, month - 1, day, timeParts[0] || 0, timeParts[1] || 0, timeParts[2] || 0, 0);
 
             savedCycles.push({
                 id: generateCycleId(),
                 startISO: entryDate.toISOString(),
                 note: noteStr || 'Past cycle entry',
-                symptoms: {}
+                symptoms: []
             });
 
             refreshActiveCycleFromHistory();
@@ -1677,7 +1706,7 @@
                 id: 'cyc_default_nov30',
                 startISO: getDefaultStartTimestamp().toISOString(),
                 note: 'Current cycle',
-                symptoms: {}
+                symptoms: []
             }];
             refreshActiveCycleFromHistory();
             isCorrectionMode = false;
